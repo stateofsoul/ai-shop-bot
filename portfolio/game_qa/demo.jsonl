@@ -1,0 +1,3 @@
+{"id":1,"kind":"payment","player":"p1","order":"o1","coins":50}
+{"id":2,"kind":"grant","player":"p1","order":"o1","coins":40}
+{"id":3,"kind":"payment","player":"p2","order":"o2","coins":100}
