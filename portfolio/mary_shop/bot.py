@@ -1,118 +1,485 @@
-"""Private Telegram chats only. Python 3.10+."""
-import json, os, sqlite3, time
+"""Private Telegram storefront. Run python bot.py or python bot.py --demo."""
+
+import json, os, sqlite3, sys, time
 from pathlib import Path
 from urllib.request import urlopen, Request
+from urllib.error import HTTPError
 
-CAT = json.loads(Path(__file__).with_name('catalog.json').read_text(encoding='utf8'))
-URL = 'https://marykay.ru/catalog'
+CAT = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
+URL = "https://marykay.ru/catalog"
+SHORT = {
+    "1": "Крем Satin Hands",
+    "2": "Аромат Belara",
+    "3": "Маска для сухой кожи",
+    "4": "Демакияж глаз",
+    "5": "Сыворотка TimeWise",
+    "6": "Концентрат Matrix+",
+}
+INFO = {
+    "1": (
+        "Руки",
+        "Крем с маслом ши",
+        "pitatel-nyi-krem-dlia-ruk-s-maslom-shi-satin-hands_10092699",
+    ),
+    "2": (
+        "Парфюмерия",
+        "Цветочная композиция с нотами лилии и акации",
+        "parfiumernaia-voda-belara_10109674",
+    ),
+    "3": ("Лицо", "Маска для сухой кожи", ""),
+    "4": (
+        "Демакияж",
+        "Средство для снятия макияжа с глаз",
+        "obezzhirennoe-sredstvo-dlia-sniatiia-makiiazha-s-glaz-mary-kay_10035570",
+    ),
+    "5": (
+        "Лицо",
+        "Уход за контуром лица",
+        "syvorotka-dlia-lifting-effekta-kontura-litsa-timewise-plus-_10109827",
+    ),
+    "6": (
+        "Лицо",
+        "Сыворотка-концентрат для ухода за кожей лица",
+        "syvorotka-kontsentrat-d-sokr-morshchin-matriks-intelliderm-sol-_10160789",
+    ),
+}
+
+
+def rub(n):
+    return f"{n:,}".replace(",", " ") + " ₽"
 
 
 def init(db):
     db.executescript("""
-    CREATE TABLE IF NOT EXISTS cart(uid INTEGER, sku TEXT, qty INTEGER, PRIMARY KEY(uid,sku));
-    CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, receipt TEXT,
-      status TEXT DEFAULT 'Новая', created TEXT DEFAULT CURRENT_TIMESTAMP);
-    CREATE TABLE IF NOT EXISTS processed(id INTEGER PRIMARY KEY);
-    """)
+ CREATE TABLE IF NOT EXISTS cart(uid INTEGER, sku TEXT, qty INTEGER, PRIMARY KEY(uid,sku));
+ CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, receipt TEXT,
+ status TEXT DEFAULT 'Новая', created TEXT DEFAULT CURRENT_TIMESTAMP);
+ CREATE TABLE IF NOT EXISTS processed(id INTEGER PRIMARY KEY);
+ CREATE TABLE IF NOT EXISTS favorites(uid,sku,PRIMARY KEY(uid,sku));
+ CREATE TABLE IF NOT EXISTS review(uid PRIMARY KEY,receipt,nonce);
+ CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY,dest,body,keys,mid,tries DEFAULT 0,due DEFAULT 0);
+ """)
 
 
-def handle(db, uid, msg, admin, event):
-    """Return a list of (recipient, text, rows of buttons)."""
-    menu = [['Каталог','Корзина'],['Мои заявки','Очистить']]
+def handle(db, uid, msg, admin, event, mid=None):
     out = []
-    def reply(body, rows=menu, dest=uid):
-        out.append((dest,body,rows))
-    def basket():
-        items = db.execute('SELECT sku,qty FROM cart WHERE uid=? ORDER BY sku',(uid,)).fetchall()
-        total = sum(CAT[k][1]*q for k,q in items)
-        return items, '\n'.join(f'{CAT[k][0]} × {q} = {CAT[k][1]*q} ₽' for k,q in items)+f'\nИтого {total} ₽'
     with db:
-        if not db.execute('INSERT OR IGNORE INTO processed VALUES (?)',(event,)).rowcount:
+        if not db.execute(
+            "INSERT OR IGNORE INTO processed VALUES (?)", (event,)
+        ).rowcount:
             return []
-        parts = msg.split()
-        if msg == '/start':
-            reply('Независимая витрина Mary Kay. Цены ориентировочные, наличие и доставку уточняет продавец. Оплаты здесь нет. '+URL+
-                  ('\n/queue • новые заявки' if uid==admin else ''))
-        elif msg == 'Каталог':
-            reply('\n'.join(f'{k}. {v[0]} · {v[1]} ₽' for k,v in CAT.items())+'\nНажмите + и номер товара на кнопке.', [[f'+ {k}' for k in CAT][:3],[f'+ {k}' for k in CAT][3:]]+menu)
-        elif len(parts)==2 and parts[0] in ('+','-') and parts[1] in CAT:
-            k=parts[1]
-            db.execute('INSERT OR IGNORE INTO cart VALUES (?,?,0)',(uid,k))
-            db.execute('UPDATE cart SET qty=min(20,qty+?) WHERE uid=? AND sku=?',(1 if parts[0]=='+' else -1,uid,k))
-            db.execute('DELETE FROM cart WHERE uid=? AND qty<=0',(uid,))
-            items,body=basket()
-            reply(body if items else 'Корзина пуста',[[f'+ {k}',f'- {k}']]+menu)
-        elif msg=='Очистить':
-            db.execute('DELETE FROM cart WHERE uid=?',(uid,))
-            reply('Корзина очищена')
-        elif msg in ('Корзина','Отправить заявку'):
-            items,body=basket()
+        db.executemany(
+            "DELETE FROM cart WHERE uid=? AND sku=?",
+            [
+                (uid, k)
+                for k, in db.execute("select sku from cart where uid=?", (uid,))
+                if k not in CAT
+            ],
+        )
+        home = [("Каталог", "Каталог"), ("Корзина", "Корзина")]
+        menu = [home, [("♡ Избранное", "fav"), ("Мои заявки", "Мои заявки")]]
+        if uid == admin:
+            menu.append([("Заявки покупателей", "/queue")])
+
+        def say(body, keys=None, dest=uid):
+            keys = menu if keys is None else keys
+            out.append((dest, body, keys))
+            db.execute(
+                "INSERT INTO outbox(dest,body,keys,mid) VALUES(?,?,?,?)",
+                (
+                    dest,
+                    body,
+                    json.dumps(keys),
+                    mid if dest == uid and len(out) == 1 else None,
+                ),
+            )
+
+        def cart():
+            items = db.execute(
+                "SELECT sku,qty FROM cart WHERE uid=? ORDER BY sku", (uid,)
+            ).fetchall()
+            total = sum(CAT[k][1] * q for k, q in items)
+            body = "\n\n".join(
+                f"{CAT[k][0]}\n{q} × {rub(CAT[k][1])}   ·   {rub(q*CAT[k][1])}"
+                for k, q in items
+            )
+            return items, body + "\n\nИтого   " + rub(total)
+
+        def show_cart(note=""):
+            items, body = cart()
             if not items:
-                reply('Корзина пуста')
-            elif msg=='Корзина':
-                reply(body+'\nПри отправке продавец получит состав заявки и ваш Telegram ID для связи через бота. Не присылайте данные карты.',
-                      [[f'- {k}',f'+ {k}'] for k,q in items]+[['Отправить заявку']]+menu)
-            else:
-                oid=db.execute('INSERT INTO orders(uid,receipt) VALUES (?,?)',(uid,body)).lastrowid
-                db.execute('DELETE FROM cart WHERE uid=?',(uid,))
-                reply(f'Заявка №{oid} сохранена. Ожидайте ответа продавца.\n'+body)
-                reply(f'№{oid} · ID {uid}\n{body}\n/reply {oid} сообщение',[[f'/accept {oid}',f'/reject {oid}'],['/queue']],admin)
-        elif msg=='Мои заявки' or (uid==admin and msg=='/queue'):
-            rows=db.execute("SELECT id,status,receipt FROM orders WHERE status='Новая' ORDER BY id LIMIT 8" if msg=='/queue' else
-                            "SELECT id,status,receipt FROM orders WHERE uid=? ORDER BY id DESC LIMIT 8",() if msg=='/queue' else (uid,)).fetchall()
-            reply('\n\n'.join(f'№{i} · {s}\n{r}' for i,s,r in rows) or 'Нет заявок')
-        elif uid==admin and len(parts)>=2 and parts[0] in ('/accept','/reject','/reply'):
-            row=db.execute('SELECT uid,status,id FROM orders WHERE id=?',(parts[1],)).fetchone()
-            if not row:
-                reply('Заявка не найдена')
-            elif parts[0]=='/reply':
-                if len(parts)<3:
-                    reply('Добавьте текст')
+                say("В корзине пока нет товаров. Откройте каталог и выберите средство.")
+                return
+            db.execute(
+                "INSERT OR REPLACE INTO review VALUES(?,?,?)", (uid, body, event)
+            )
+            rows = [
+                [
+                    ("−", "- " + k),
+                    (CAT[k][0][:16] + " · " + str(q), "item " + k),
+                    ("+", "+ " + k),
+                ]
+                for k, q in items
+            ]
+            say(
+                note
+                + "КОРЗИНА\n\n"
+                + body
+                + "\n\nЦены ориентировочные. Для уточнения наличия и доставки продавец получит состав заявки. Оплаты здесь нет.",
+                rows
+                + [
+                    [("Отправить заявку", f"buy {event}")],
+                    [("Очистить", "clear?"), ("Каталог", "Каталог")],
+                ],
+            )
+
+        parts = msg.split()
+        op = parts[0] if parts else ""
+        key = parts[1] if len(parts) > 1 else ""
+        saved = {
+            k for k, in db.execute("SELECT sku FROM favorites WHERE uid=?", (uid,))
+        }
+        if msg in ("/start", "/help"):
+            say(
+                "MARY KAY   /   Подбор ухода\n\nОткройте каталог или сохраните понравившиеся средства в избранное.\n\nНезависимая витрина. Наличие, цену и способ получения уточнит продавец. Не отправляйте реквизиты карты."
+                + ("\n\n/queue • новые заявки" if uid == admin else "")
+            )
+        elif msg in ("Каталог", "/shop", "fav") or op == "group":
+            groups = list(dict.fromkeys(INFO[k][0] for k in CAT))
+            subset = [
+                k
+                for k in CAT
+                if (msg != "fav" or k in saved) and (op != "group" or INFO[k][0] == key)
+            ]
+            rows = [[(SHORT[k] + " · " + rub(CAT[k][1]), "item " + k)] for k in subset]
+            if msg != "fav":
+                rows = [
+                    [(g, "group " + g) for g in groups[i : i + 2]]
+                    for i in range(0, len(groups), 2)
+                ] + rows
+            title = "ИЗБРАННОЕ" if msg == "fav" else "КАТАЛОГ"
+            say(
+                title
+                + "   /   "
+                + str(len(subset))
+                + "\n\n"
+                + (
+                    "Выберите средство, чтобы посмотреть карточку."
+                    if subset
+                    else "Добавьте средство из каталога кнопкой ♡."
+                ),
+                rows + menu,
+            )
+        elif op in ("item", "heart") and key in CAT:
+            k = key
+            if op == "heart":
+                if k in saved:
+                    db.execute("DELETE FROM favorites WHERE uid=? AND sku=?", (uid, k))
+                    saved.remove(k)
                 else:
-                    reply(f'№{row[2]} · Продавец: '+msg.split(maxsplit=2)[2],menu,row[0])
-                    reply('Ответ подготовлен')
-            elif row[1]!='Новая':
-                reply('Уже обработана')
+                    db.execute("INSERT INTO favorites VALUES(?,?)", (uid, k))
+                    saved.add(k)
+            group, desc, slug = INFO[k]
+            link = "https://marykay.ru/product/" + slug if slug else URL
+            say(
+                f"{group.upper()}   /   MARY KAY\n\n{CAT[k][0]}\n{desc}\n\n{rub(CAT[k][1])}   ·   ориентировочно",
+                [
+                    [
+                        ("В корзину  +", "+ " + k),
+                        ("♥ Убрать" if k in saved else "♡ Сохранить", "heart " + k),
+                    ],
+                    [("На сайте Mary Kay ↗", link)],
+                ]
+                + menu,
+            )
+        elif op in ("+", "-") and key in CAT:
+            db.execute("INSERT OR IGNORE INTO cart VALUES(?,?,0)", (uid, key))
+            db.execute(
+                "UPDATE cart SET qty=min(20,qty+?) WHERE uid=? AND sku=?",
+                (1 if op == "+" else -1, uid, key),
+            )
+            db.execute("DELETE FROM cart WHERE uid=? AND qty<=0", (uid,))
+            show_cart()
+        elif msg == "clear?":
+            say(
+                "Удалить все товары из корзины?",
+                [[("Да, очистить", "Очистить"), ("Назад", "Корзина")]],
+            )
+        elif msg == "Очистить":
+            db.execute("DELETE FROM cart WHERE uid=?", (uid,))
+            db.execute("DELETE FROM review WHERE uid=?", (uid,))
+            say("Корзина очищена")
+        elif msg in ("Корзина", "/cart"):
+            show_cart()
+        elif op == "buy" or msg == "Отправить заявку":
+            items, body = cart()
+            prev = db.execute(
+                "SELECT receipt,nonce FROM review WHERE uid=?", (uid,)
+            ).fetchone()
+            if not items:
+                say("Корзина пуста")
+            elif not prev or prev[0] != body or str(prev[1]) != key:
+                show_cart("Сверьте состав и сумму ещё раз.\n\n")
             else:
-                status='Подтверждена' if parts[0]=='/accept' else 'Отклонена'
-                db.execute('UPDATE orders SET status=? WHERE id=?',(status,row[2]))
-                reply(f'Заявка №{row[2]} · {status}',menu,row[0])
-                reply(status)
+                oid = db.execute(
+                    "INSERT INTO orders(uid,receipt) VALUES (?,?)", (uid, body)
+                ).lastrowid
+                db.execute("DELETE FROM cart WHERE uid=?", (uid,))
+                db.execute("DELETE FROM review WHERE uid=?", (uid,))
+                say(
+                    f"Заявка №{oid} сохранена. Ожидайте ответа продавца.\n\n" + body,
+                    [[("Написать продавцу", f"ask {oid}")]] + menu,
+                )
+                say(f"Новая заявка №{oid}\n\n{body}", actions(oid), admin)
+        elif msg in ("Мои заявки", "/orders") or (uid == admin and msg == "/queue"):
+            rows = db.execute(
+                (
+                    "SELECT id,status FROM orders WHERE status='Новая' ORDER BY id LIMIT 12"
+                    if msg == "/queue"
+                    else "SELECT id,status FROM orders WHERE uid=? ORDER BY id DESC LIMIT 12"
+                ),
+                () if msg == "/queue" else (uid,),
+            ).fetchall()
+            say(
+                "ЗАЯВКИ   /   выберите номер" if rows else "Нет заявок",
+                [[(f"№{i}   ·   {s}", f"order {i}")] for i, s in rows] + menu,
+            )
+        elif op in (
+            "order",
+            "ask",
+            "/ask",
+            "/reply",
+            "/accept",
+            "/reject",
+            "reply",
+            "cancel",
+        ):
+            row = db.execute(
+                "SELECT uid,status,id,receipt FROM orders WHERE id=?", (key,)
+            ).fetchone()
+            if not row or (
+                uid != admin
+                and (row[0] != uid or op not in ("order", "ask", "/ask", "cancel"))
+            ):
+                say("Заявка не найдена")
+            else:
+                owner, status, oid, receipt = row
+                if op == "order":
+                    keys = (
+                        actions(oid)
+                        if uid == admin
+                        else [[("Написать продавцу", f"ask {oid}")]]
+                        + (
+                            [[("Отменить заявку", f"cancel {oid}")]]
+                            if status == "Новая"
+                            else []
+                        )
+                        + menu
+                    )
+                    say(f"№{oid}   ·   {status}\n\n{receipt}", keys)
+                elif op in ("ask", "/ask", "reply", "/reply"):
+                    customer = op in ("ask", "/ask")
+                    if len(parts) < 3 or not op.startswith("/"):
+                        say(
+                            "Напишите одним сообщением, например\n"
+                            + (
+                                f"/ask {oid} Когда можно забрать заказ?"
+                                if customer
+                                else f"/reply {oid} Уточните удобное время."
+                            )
+                        )
+                    else:
+                        text = msg.split(maxsplit=2)[2]
+                        if len(text) > 1500:
+                            say("Сократите текст до 1500 символов.")
+                        else:
+                            say("Сообщение поставлено в очередь отправки.")
+                            say(
+                                f"Заявка №{oid}\n\n" + text,
+                                [
+                                    [
+                                        (
+                                            "Ответить",
+                                            (
+                                                f"reply {oid}"
+                                                if customer
+                                                else f"ask {oid}"
+                                            ),
+                                        )
+                                    ],
+                                    [("К заявке", f"order {oid}")],
+                                ],
+                                admin if customer else owner,
+                            )
+                elif status != "Новая":
+                    say("Уже обработана")
+                else:
+                    status = {
+                        "/accept": "Подтверждена",
+                        "/reject": "Отклонена",
+                        "cancel": "Отменена покупателем",
+                    }[op]
+                    db.execute("UPDATE orders SET status=? WHERE id=?", (status, oid))
+                    say(f"Заявка №{oid} · {status}")
+                    say(
+                        f"Заявка №{oid} · {status}",
+                        [[("К заявке", f"order {oid}")]],
+                        admin if op == "cancel" else owner,
+                    )
         else:
-            reply('Выберите действие в меню. Для связи продавец может прислать свой контакт.')
+            say("Выберите действие в меню.")
     return out
 
 
+def actions(oid):
+    return [
+        [("Подтвердить", f"/accept {oid}"), ("Отклонить", f"/reject {oid}")],
+        [("Ответить", f"reply {oid}"), ("Все новые", "/queue")],
+    ]
+
+
 def api(method, **params):
-    req=Request('https://api.telegram.org/bot'+os.environ['BOT_TOKEN']+'/'+method,
-                json.dumps(params).encode(),{'Content-Type':'application/json'})
+    req = Request(
+        "https://api.telegram.org/bot" + os.environ["BOT_TOKEN"] + "/" + method,
+        json.dumps(params).encode(),
+        {"Content-Type": "application/json"},
+    )
     with urlopen(req, timeout=40) as res:
-        data=json.load(res)
-    if not data['ok']:
+        data = json.load(res)
+    if not data["ok"]:
         raise RuntimeError(method)
-    return data['result']
+    return data["result"]
+
+
+def deliver(db, call=api):
+    for i, dest, body, keys, mid, tries in db.execute(
+        "SELECT id,dest,body,keys,mid,tries FROM outbox WHERE due<=? AND tries<8 ORDER BY id LIMIT 30",
+        (time.time(),),
+    ).fetchall():
+        keyboard = [
+            [
+                {"text": t, ("url" if v.startswith("https://") else "callback_data"): v}
+                for t, v in row
+            ]
+            for row in json.loads(keys)
+        ]
+        args = dict(chat_id=dest, text=body, reply_markup={"inline_keyboard": keyboard})
+        delay = min(120, 2**tries)
+        try:
+            if mid:
+                try:
+                    call("editMessageText", message_id=mid, **args)
+                except HTTPError as ex:
+                    if ex.code != 400:
+                        raise
+                    if b"message is not modified" not in ex.read():
+                        call("sendMessage", **args)
+            else:
+                call("sendMessage", **args)
+        except Exception as ex:
+            if isinstance(ex, HTTPError):
+                if ex.code == 429:
+                    try:
+                        delay = max(
+                            delay, int(json.load(ex)["parameters"]["retry_after"])
+                        )
+                    except (ValueError, KeyError, TypeError):
+                        delay = 60
+                elif ex.code in (400, 403):
+                    tries = 7
+            print("Ошибка доставки", i, type(ex).__name__, flush=True)
+            with db:
+                db.execute(
+                    "UPDATE outbox SET tries=?,due=? WHERE id=?",
+                    (tries + 1, time.time() + delay, i),
+                )
+            continue
+        with db:
+            db.execute("DELETE FROM outbox WHERE id=?", (i,))
+
+
+def process(db, update, admin, call=api):
+    cb = update.get("callback_query")
+    m = cb.get("message", {}) if cb else update.get("message", {})
+    chat = m.get("chat", {})
+    if cb:
+        try:
+            call("answerCallbackQuery", callback_query_id=cb["id"])
+        except Exception:
+            pass
+    if chat.get("type") != "private" or (cb and cb["from"]["id"] != chat["id"]):
+        return
+    text = cb.get("data") if cb else m.get("text")
+    if text:
+        handle(
+            db,
+            chat["id"],
+            text.strip(),
+            admin,
+            update["update_id"],
+            m.get("message_id") if cb else None,
+        )
 
 
 def main():
-    admin=int(os.environ['ADMIN_ID'])
-    db=sqlite3.connect('orders.db')
+    if "--demo" in sys.argv:
+        db = sqlite3.connect(":memory:")
+        init(db)
+        for n, (uid, msg) in enumerate(
+            [
+                (7, "/start"),
+                (7, "Каталог"),
+                (7, "item 1"),
+                (7, "+ 1"),
+                (7, "buy 3"),
+                (99, "/accept 1"),
+                (7, "Мои заявки"),
+            ]
+        ):
+            for dest, body, keys in handle(db, uid, msg, 99, n):
+                print(
+                    "Продавец" if dest == 99 else "Покупатель",
+                    body,
+                    sep="\n",
+                    end="\n\n",
+                )
+        return
+    if (
+        not os.getenv("BOT_TOKEN")
+        or not os.getenv("ADMIN_ID", "").isdigit()
+        or int(os.environ["ADMIN_ID"]) <= 0
+    ):
+        sys.exit("Задайте BOT_TOKEN и ADMIN_ID или запустите python bot.py --demo")
+    admin = int(os.environ["ADMIN_ID"])
+    try:
+        me = api("getMe")
+        if api("getWebhookInfo").get("url"):
+            sys.exit("Активен webhook. Используйте отдельного бота для polling.")
+    except Exception as e:
+        sys.exit("Проверьте токен и связь с Telegram. " + type(e).__name__)
+    print("Запущен @" + me["username"], flush=True)
+    db = sqlite3.connect(os.getenv("SHOP_DB", "orders.db"))
     init(db)
-    offset=0
+    offset = 0
     while True:
         try:
-            for u in api('getUpdates',offset=offset,timeout=25,allowed_updates=['message']):
-                m=u.get('message',{})
-                if m.get('chat',{}).get('type')=='private' and 'text' in m:
-                    for target,body,keys in handle(db,m['chat']['id'],m['text'].strip(),admin,u['update_id']):
-                        try:
-                            api('sendMessage',chat_id=target,text=body,reply_markup={'keyboard':keys,'resize_keyboard':True})
-                        except Exception as exc:
-                            print('Delivery failed',type(exc).__name__,flush=True)
-                offset=u['update_id']+1
+            deliver(db)
+            pending = db.execute(
+                "SELECT 1 FROM outbox WHERE tries<8 LIMIT 1"
+            ).fetchone()
+            for u in api(
+                "getUpdates",
+                offset=offset,
+                timeout=2 if pending else 25,
+                allowed_updates=["message", "callback_query"],
+            ):
+                process(db, u, admin)
+                offset = u["update_id"] + 1
+                deliver(db)
         except Exception as exc:
-            print('Polling failed',type(exc).__name__,flush=True)
+            print("Ошибка получения обновлений", type(exc).__name__, flush=True)
             time.sleep(5)
 
 
-if __name__=='__main__':
+if __name__ == "__main__":
     main()
