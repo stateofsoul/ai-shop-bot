@@ -83,6 +83,8 @@ def handle(db, uid, msg, admin, event, mid=None):
 
         def say(body, keys=None, dest=uid):
             keys = menu if keys is None else keys
+            if mid and dest == uid and not out:
+                db.execute("DELETE FROM outbox WHERE dest=? AND mid=?", (dest, mid))
             out.append((dest, body, keys))
             db.execute(
                 "INSERT INTO outbox(dest,body,keys,mid) VALUES(?,?,?,?)",
@@ -200,15 +202,29 @@ def handle(db, uid, msg, admin, event, mid=None):
             )
             db.execute("DELETE FROM cart WHERE uid=? AND qty<=0", (uid,))
             show_cart()
-        elif msg == "clear?":
-            say(
-                "Удалить все товары из корзины?",
-                [[("Да, очистить", "Очистить"), ("Назад", "Корзина")]],
-            )
-        elif msg == "Очистить":
-            db.execute("DELETE FROM cart WHERE uid=?", (uid,))
-            db.execute("DELETE FROM review WHERE uid=?", (uid,))
-            say("Корзина очищена")
+        elif msg in ("clear?", "Очистить"):
+            items, body = cart()
+            if not items:
+                show_cart()
+            else:
+                db.execute(
+                    "INSERT OR REPLACE INTO review VALUES(?,?,?)", (uid, body, event)
+                )
+                say(
+                    "Удалить все товары из корзины?\n\n" + body,
+                    [[("Да, очистить", f"clear {event}"), ("Назад", "Корзина")]],
+                )
+        elif op == "clear":
+            _, body = cart()
+            prev = db.execute(
+                "SELECT receipt,nonce FROM review WHERE uid=?", (uid,)
+            ).fetchone()
+            if not prev or prev[0] != body or str(prev[1]) != key:
+                show_cart("Корзина изменилась. Удаление отменено.\n\n")
+            else:
+                db.execute("DELETE FROM cart WHERE uid=?", (uid,))
+                db.execute("DELETE FROM review WHERE uid=?", (uid,))
+                say("Корзина очищена")
         elif msg in ("Корзина", "/cart"):
             show_cart()
         elif op == "buy" or msg == "Отправить заявку":
@@ -231,18 +247,30 @@ def handle(db, uid, msg, admin, event, mid=None):
                     [[("Написать продавцу", f"ask {oid}")]] + menu,
                 )
                 say(f"Новая заявка №{oid}\n\n{body}", actions(oid), admin)
-        elif msg in ("Мои заявки", "/orders") or (uid == admin and msg == "/queue"):
+        elif (
+            msg == "Мои заявки" or op == "/orders" or (uid == admin and op == "/queue")
+        ):
+            page = int(key) if key.isascii() and key.isdigit() and len(key) <= 7 else 0
+            admin_view = op == "/queue"
+            cmd = "/queue" if admin_view else "/orders"
             rows = db.execute(
                 (
-                    "SELECT id,status FROM orders WHERE status='Новая' ORDER BY id LIMIT 12"
-                    if msg == "/queue"
-                    else "SELECT id,status FROM orders WHERE uid=? ORDER BY id DESC LIMIT 12"
+                    "SELECT id,status FROM orders WHERE status='Новая' ORDER BY id LIMIT 13 OFFSET ?"
+                    if admin_view
+                    else "SELECT id,status FROM orders WHERE uid=? ORDER BY id DESC LIMIT 13 OFFSET ?"
                 ),
-                () if msg == "/queue" else (uid,),
+                (page * 12,) if admin_view else (uid, page * 12),
             ).fetchall()
+            nav = []
+            if page:
+                nav.append(("‹ Назад", f"{cmd} {page-1}"))
+            if len(rows) > 12:
+                nav.append(("Дальше ›", f"{cmd} {page+1}"))
             say(
-                "ЗАЯВКИ   /   выберите номер" if rows else "Нет заявок",
-                [[(f"№{i}   ·   {s}", f"order {i}")] for i, s in rows] + menu,
+                f"ЗАЯВКИ   /   стр. {page+1}" if rows else "Нет заявок",
+                [[(f"№{i}   ·   {status}", f"order {i}")] for i, status in rows[:12]]
+                + ([nav] if nav else [])
+                + menu,
             )
         elif op in (
             "order",

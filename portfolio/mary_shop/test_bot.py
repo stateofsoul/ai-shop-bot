@@ -47,6 +47,7 @@ def test_remove(send):
     assert "пока нет" in send("- 1")[0][1]
     send("+ 2")
     send("Очистить")
+    send("clear 3")
     assert "пока нет" in send("Корзина")[0][1]
 
 
@@ -201,3 +202,64 @@ def test_changed_price(send, monkeypatch):
     monkeypatch.setitem(CAT, "1", ["Крем", 1200])
     assert "Сверьте" in send("buy 0")[0][1]
     assert "Нет заявок" in send("/queue", 99)[0][1]
+
+
+def test_old_clear(send):
+    send("+ 1")
+    button = send("clear?")[0][2][0][0][1]
+    send("+ 2")
+    send(button)
+    assert "6 450 ₽" in send("Корзина")[0][1]
+
+
+def test_more_orders(send):
+    for n in range(13):
+        send("+ 1")
+        send(f"buy {2*n}")
+    assert "№1 " in str(send("/orders 1"))
+    assert "№13 " in str(send("/queue 1", 99))
+    assert "№13 " not in str(send("/queue 1", 8))
+
+
+def test_stale_delivery():
+    db = sqlite3.connect(":memory:")
+    init(db)
+    handle(db, 7, "Каталог", 99, 1, 25)
+    handle(db, 7, "fav", 99, 2, 25)
+    assert db.execute("select count(*) from outbox where mid=25").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("code", [400, 403, 429])
+def test_delivery_error(code):
+    from urllib.error import HTTPError
+    import io, time
+
+    db = sqlite3.connect(":memory:")
+    init(db)
+    handle(db, 7, "Каталог", 99, 1)
+
+    def fail(name, **kwargs):
+        raise HTTPError(
+            "test", code, "test", {}, io.BytesIO(b'{"parameters":{"retry_after":33}}')
+        )
+
+    now = time.time()
+    deliver(db, fail)
+    tries, due = db.execute("select tries,due from outbox").fetchone()
+    if code == 429:
+        assert tries == 1 and due >= now + 33
+    else:
+        assert tries == 8
+
+
+def test_full_catalog(send):
+    for k in CAT:
+        assert CAT[k][0] in send("item " + k)[0][1]
+        send("+ " + k)
+    assert "22 250 ₽" in send("/cart")[0][1]
+
+
+def test_limit(send):
+    for n in range(21):
+        send("+ 1")
+    assert "26 000 ₽" in send("/cart")[0][1]
