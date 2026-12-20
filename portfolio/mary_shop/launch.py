@@ -49,7 +49,7 @@ def run():
         raise SystemExit(
             "У бота активен webhook. Используйте отдельного бота без webhook."
         )
-    print("Ссылка на бота: https://t.me/" + me["username"])
+    print("Ссылка на бота: https://t.me/" + me["username"] + "?start=shop")
     file = base / (".seller-" + str(me["id"]))
     if file.exists():
         admin = int(file.read_text().strip())

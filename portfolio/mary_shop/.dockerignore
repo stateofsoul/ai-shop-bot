@@ -9,3 +9,6 @@
 !images/
 !images/*.jpg
 !collection.json
+
+!shopflow.py
+!book_pages.py

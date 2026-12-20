@@ -3,9 +3,11 @@
 import json, os, sqlite3, sys, time, re
 
 if __package__:
+    from . import shopflow as flow
     from .photos import encode, present
     from .dialogue import command, answer, normalize
 else:
+    import shopflow as flow
     from photos import encode, present
     from dialogue import command, answer, normalize
 from pathlib import Path
@@ -18,7 +20,7 @@ URL = "https://marykay.ru/catalog"
 CONSULTANT = "https://t.me/Ulia_Kravets"
 CARE_DRAFT = "Здравствуйте, хочу подобрать уход для кожи."
 CARE_CHAT = CONSULTANT + "?text=" + quote(CARE_DRAFT, safe="")
-PICK = ("Подобрать", "guide")
+PICK = ("Подобрать уход с Юлией", "guide")
 CERTIFICATE = ("Подарочный сертификат", "/certificate")
 SHORT = {
     "1": "Крем Satin Hands",
@@ -92,6 +94,8 @@ def init(db):
  CREATE TABLE IF NOT EXISTS cart(uid INTEGER, sku TEXT, qty INTEGER, PRIMARY KEY(uid,sku));
  CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, receipt TEXT,
  status TEXT DEFAULT 'Новая', created TEXT DEFAULT CURRENT_TIMESTAMP);
+ CREATE TABLE IF NOT EXISTS recent(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,sku TEXT,UNIQUE(uid,sku));
+ CREATE TABLE IF NOT EXISTS order_lines(oid INTEGER,sku TEXT,qty INTEGER,PRIMARY KEY(oid,sku));
  CREATE TABLE IF NOT EXISTS processed(id INTEGER PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS favorites(uid,sku,PRIMARY KEY(uid,sku));
  CREATE TABLE IF NOT EXISTS review(uid PRIMARY KEY,receipt,nonce,action TEXT);
@@ -160,7 +164,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             items, body = cart()
             if not items:
                 db.execute("DELETE FROM review WHERE uid=?", (uid,))
-                say("В корзине пока нет товаров. Откройте каталог и выберите средство.")
+                say(note+"В корзине пока нет товаров. Выберите средство в каталоге или повторите прошлый заказ.",
+                    [[("Открыть каталог","Каталог")],[("Мои заявки","/orders"),("Главная","/start")]])
                 return
             db.execute(
                 "INSERT OR REPLACE INTO review(uid,receipt,nonce,action) VALUES(?,?,?,?)", (uid, body, event, "buy")
@@ -216,6 +221,9 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
 
         def product(k, scope=""):
             d = DATA[k]
+            if op not in ("save","unsave","heart"):
+                db.execute("INSERT OR REPLACE INTO recent(uid,sku) VALUES(?,?)",(uid,k))
+                db.execute("DELETE FROM recent WHERE uid=? AND id NOT IN (SELECT id FROM recent WHERE uid=? ORDER BY id DESC LIMIT 12)",(uid,uid))
             _, ids = view(scope)
             if k not in ids:
                 scope = ""
@@ -227,7 +235,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             if d.get("soon"):
                 price = "Скоро в продаже · "+price.lower()
             elif k == special:
-                price = "По акции на marykay.ru · 1 ₽ при заказе от 5 200 ₽"
+                price = ("Цена по каталогу · "+rub(CAT[k][1])+"\nПо акции на marykay.ru · 1 ₽ при заказе от 5 200 ₽"
+                         "\nПосле скидок, без доставки. Одна подводка на заказ, пока есть в наличии.")
                 rows.append([("Условия акции", "/deals")])
             else:
                 rows.append([("В корзину · "+rub(CAT[k][1]), "+ "+k)])
@@ -239,20 +248,28 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             slug = INFO[k][2] if k in INFO else d.get("slug")
             if slug:
                 links.append(("О товаре ↗","https://marykay.ru/product/"+slug))
-            rows += [links,[(f"Фото в каталоге · стр. {d['p']} ↗",BOOK+"#page="+str(d["p"]))],
+            rows.append(links)
+            if flow.companions(k, DATA, special):
+                rows.append([("С чем сочетать", "pairing "+k)])
+            rows += [[(f"Фото в каталоге · стр. {d['p']} ↗",BOOK+"#page="+str(d["p"]))],
                      [("Каталог","Каталог"),basket()],[("Главная","/start")]]
             if scope and len(ids)>1:
                 rows[-1].insert(0,("‹ К подборке",f"browse {scope} {idx//PAGE}"))
             name = d["n"]
             if k in INFO:
                 name = CAT[k][0]+" · "+d["n"].rsplit(", ",1)[-1]
-            desc = INFO[k][1] if k in INFO else d["note"]
+            desc = INFO[k][1] if k in INFO else flow.guidance(k,d)
             detail = d["g"] + (" · Новинка" if d["new"] else "")
             if d["code"]:
                 detail += "\n"+("Артикулы " if "/" in d["code"] else "Артикул ")+d["code"].replace("/",", ")
             if len(ids)>1:
                 detail += f"\n{idx+1} из {len(ids)}"
-            say("\n\n".join(filter(None,[name,price,desc,detail])),rows,picture=k if k in INFO else "")
+            picture = "page"+str(d["p"])
+            if not (Path(__file__).parent/"images"/(picture+".jpg")).is_file():
+                picture = k if k in INFO else ""
+            else:
+                detail += f"\nНа фото страница {d['p']} каталога. Нужный товар указан в заголовке."
+            say("\n\n".join(filter(None,[name,price,desc,detail])),rows,picture=picture)
 
         def selection(ids,title,page=0,scope=""):
             ids = list(dict.fromkeys(k for k in ids if k in CAT))
@@ -276,7 +293,9 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 rows.append([(SHORT[k]+" · "+label, "item "+k+" "+scope)])
             if pages>1:
                 rows.append([("‹ Назад",f"browse {scope} {(page-1)%pages}"),("Дальше ›",f"browse {scope} {(page+1)%pages}")])
-            say(f"{title} · {len(ids)}\nСтраница {page+1} из {pages}\n\nЦены для ориентира. Нажмите на название, чтобы открыть карточку.",
+            if title in GROUPS or title.startswith("Тип кожи") or title == "Ваша подборка":
+                rows.append([("Выбрать цену","budget "+scope)])
+            say(f"{title} · {len(ids)}\nСтраница {page+1} из {pages}\n\nНажмите на название, чтобы открыть карточку. Цены для ориентира.",
                 rows+[home,[PICK,("Главная","/start")]],picture="")
 
         if op == "browse":
@@ -290,20 +309,19 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             selection([k for k,d in DATA.items() if d.get("soon")],"Скоро в продаже")
         elif msg == "/certificate":
             say("Подарочный сертификат\n\nНапишите Юлии, чтобы узнать, есть ли сейчас сертификаты, на какую сумму и как ими воспользоваться.",
-                [[("Написать Юлии ↗", CONSULTANT)], [("‹ Акции", "/deals"), ("Главная", "/start")]], picture="")
+                [[("Написать Юлии ↗", CONSULTANT)], [("‹ Каталог", "Каталог"), ("Главная", "/start")]], picture="")
         elif msg == "/deals":
             if special:
                 shade,end = ("Сапфир",30) if special=="p84" else ("Изумруд",15)
                 say(f"Подводка «{shade}» за 1 ₽\n\nДо {end} декабря 2026 года, 23:59 мск. На marykay.ru соберите корзину от 5 200 ₽ после скидок, без доставки. При оформлении добавьте одну подводку за 1 ₽. Количество ограничено.\n\nАкция действует только на сайте. В заявке через бота скидки нет.",
-                    [[("Условия на marykay.ru ↗",PROMO)],[("Посмотреть подводку","item "+special)],[CERTIFICATE],home,[("Главная","/start")]],picture="")
+                    [[("Условия на marykay.ru ↗",PROMO)],[("‹ К товару","item "+special)],home],picture="")
             else:
-                say("Сейчас в боте нет подтверждённых акций.",[[CERTIFICATE],[("Mary Kay Россия ↗",URL)],home,[("Главная","/start")]])
+                say("Сейчас в боте нет подтверждённых акций.",[home,[("Главная","/start")]])
         elif msg == "/start":
             say(
-                "Здравствуйте! Что ищете?\n\nНапишите название средства или откройте каталог. Если нужна помощь, нажмите «Подобрать», чтобы написать Юлии.\n\nmary bot · независимая витрина Mary Kay. Цену и наличие уточнит Юлия.",
-                [[("Каталог", "Каталог"), PICK],
-                 [("✨ Новинки","/new"),("Акции","/deals")],
-                 [("♡ Избранное", "fav"), basket()]], picture="home",
+                "Здравствуйте! Это mary bot, помощник Юлии.\n\nЗдесь можно выбрать косметику Mary Kay и оставить заявку. Начните с каталога или напишите Юлии, если нужна помощь с уходом.",
+                [[("Каталог", "Каталог"),("✨ Новинки","/new")],
+                 [("♡ Избранное", "fav"), basket()], [PICK]], picture="home",
             )
         elif msg == "guide":
             say(
@@ -329,10 +347,73 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 "Я понимаю текст и нажатия кнопок. Напишите название товара или откройте каталог."
             )
         elif msg in ("Каталог","/shop"):
-            buttons = [(g,"group "+g) for g in GROUPS]
-            rows = [buttons[i:i+2] for i in range(0,len(buttons),2)]
-            say("Каталог Mary Kay · декабрь 2026\n\nВыберите раздел или напишите, что ищете. Например, «дневной крем» или «тушь до 2 500 ₽». Можно ввести артикул.",
-                rows+[[("✨ Новинки","/new"),("Акции","/deals")],[("Весь каталог Mary Kay ↗",URL)],[("Главная","/start"),basket()]],picture="")
+            rows = [
+                [("Уход за лицом","face"),("Макияж","makeup")],
+                [("Руки и тело","group Руки и тело"),("Ароматы","group Ароматы")],
+                [("Для мужчин","group Для мужчин"),("Наборы","group Наборы")],
+                [("Кисти и спонжи","group Кисти и спонжи"),("Приборы","group Приборы")],
+                [("По типу кожи","skin"),("По цене","budget all")],
+            ]
+            if special:
+                rows.append([("Подводка за 1 ₽ на сайте · условия","item "+special)])
+            rows.append([CERTIFICATE])
+            if db.execute("SELECT 1 FROM recent WHERE uid=?",(uid,)).fetchone():
+                rows.append([("Недавно смотрели","recent")])
+            rows.append([("Главная","/start"),basket()])
+            say("Каталог Mary Kay · декабрь 2026\n\nВыберите раздел или напишите, что ищете. Например, «дневной крем» или «тушь до 2 500 ₽».",rows,picture="")
+        elif msg in ("face","makeup"):
+            buttons = [(g,"group "+g) for g in (flow.FACE if msg=="face" else flow.MAKEUP)]
+            if msg == "face":
+                buttons.append(("По типу кожи","skin"))
+            say("Что хотите посмотреть?",[buttons[i:i+2] for i in range(0,len(buttons),2)]+[home],picture="")
+        elif msg == "skin":
+            options = [(label,"skin "+str(i)) for i,label in enumerate(flow.SKINS)]
+            say("Какой у вас тип кожи?\n\nПокажу средства, для которых в каталоге прямо указан этот тип. Если сомневаетесь, спросите Юлию.",
+                [options[:2],options[2:],[PICK],home],picture="")
+        elif op=="skin" and key in ("0","1","2","3"):
+            label = list(flow.SKINS)[int(key)]
+            selection(flow.SKINS[label].split(),"Тип кожи · "+label.lower())
+        elif op=="budget":
+            if key!="all" and not view(key)[1]:
+                say("Подборка устарела. Снова откройте каталог.",[home])
+            else:
+                options = [("До "+rub(v),f"limit {key} {v}") for v in flow.BUDGET]
+                say("Сколько готовы потратить на одно средство?\n\nВыберите сумму или напишите свой запрос, например «помада до 2 000 ₽».",
+                    [options[:2],options[2:],home],picture="")
+        elif op=="limit" and len(parts)==3 and parts[2] in map(str,flow.BUDGET):
+            cap = int(parts[2])
+            title, ids = ("Каталог",list(DATA)) if key=="all" else view(key)
+            hits = [k for k in ids if k!=special and not DATA[k].get("soon") and CAT[k][1]<=cap]
+            if hits:
+                selection(sorted(hits,key=lambda k:CAT[k][1]),title+" · до "+rub(cap))
+            elif ids:
+                say("В этой подборке нет товаров до "+rub(cap)+". Измените сумму или выберите другой раздел.",
+                    [[("Изменить сумму","budget "+key)],home])
+            else:
+                say("Подборка устарела. Откройте каталог снова.",[home])
+        elif msg=="recent":
+            ids = [k for k, in db.execute("SELECT sku FROM recent WHERE uid=? ORDER BY id DESC",(uid,)) if k in CAT]
+            if ids:
+                selection(ids,"Недавно смотрели")
+            else:
+                say("Откройте товар в каталоге, и он появится здесь.",[home])
+        elif op=="pairing" and key in DATA:
+            ids = flow.companions(key,DATA,special)
+            say("Можно добавить к покупке\n\n"+CAT[key][0]+"\n\nВыберите товар, чтобы узнать о нём подробнее.",
+                [[(SHORT[k]+" · "+rub(CAT[k][1]),"item "+k)] for k in ids]+[[("‹ К товару","item "+key),basket()]],picture="")
+        elif op=="repeat":
+            previous = db.execute("SELECT id,receipt FROM orders WHERE uid=? AND id=?",(uid,key)).fetchone()
+            if not previous:
+                say("Заявка не найдена")
+            elif cart()[0]:
+                show_cart("В корзине уже есть товары. Чтобы повторить заказ, сначала оформите или очистите корзину.\n\n")
+            else:
+                lines = flow.order_items(db,*previous,CAT)
+                if not lines or len(lines)>8 or any(k not in DATA or DATA[k].get("soon") or k==special or not 1<=q<=20 for k,q in lines):
+                    say("Не удалось повторить весь заказ. Проверьте ассортимент в каталоге или обратитесь к Юлии.",[[PICK],home])
+                else:
+                    db.executemany("INSERT INTO cart VALUES(?,?,?)",[(uid,k,q) for k,q in lines])
+                    show_cart("Товары добавлены по текущим ценам. Новая заявка ещё не отправлена.\n\n")
         elif msg == "fav":
             selection(favorites(), FAV)
         elif normalize(msg) in NAMES:
@@ -416,6 +497,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 oid = db.execute(
                     "INSERT INTO orders(uid,receipt) VALUES (?,?)", (uid, body)
                 ).lastrowid
+                db.executemany("INSERT INTO order_lines VALUES(?,?,?)",[(oid,k,q) for k,q in items])
                 db.execute("DELETE FROM cart WHERE uid=?", (uid,))
                 db.execute("DELETE FROM review WHERE uid=?", (uid,))
                 say(
@@ -491,6 +573,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                         )
                         + menu
                     )
+                    if owner == uid:
+                        keys = [[("Повторить заказ", f"repeat {oid}")]] + keys
                     say(f"№{oid}   ·   {status}\n\n{receipt}", keys)
                 elif op in ("ask", "/ask", "reply", "/reply"):
                     customer = op in ("ask", "/ask")
@@ -700,17 +784,17 @@ def main():
         api("setMyCommands",commands=[
             {"command":"start","description":"Открыть витрину"},
             {"command":"new","description":"Новинки"},
-            {"command":"deals","description":"Акции"},
             {"command":"shop","description":"Посмотреть косметику"},
             {"command":"cart","description":"Проверить корзину"},
             {"command":"orders","description":"Мои заявки"},
             {"command":"help","description":"Как оформить заявку"},
             {"command":"id","description":"Мой Telegram ID"},
         ])
-        api("setMyShortDescription",short_description="Независимая витрина косметики Mary Kay. Поиск по названию и цене, избранное и заявки продавцу.")
-        api("setMyDescription",description="Здесь можно выбрать косметику Mary Kay и оставить заявку. Напишите «крем для рук» или «до 2 000 рублей». Цены ориентировочные, наличие уточнит продавец. Бот не принимает оплату.")
+        api("setMyShortDescription",short_description="Нажмите «Начать», чтобы выбрать косметику Mary Kay или написать Юлии.")
+        api("setMyDescription",description="Нажмите «Начать» внизу чата. В меню выберите «Каталог» для поиска по типу кожи и цене или «Подобрать уход с Юлией» для консультации. Оплаты в боте нет.")
     except Exception as exc:
         print("Не удалось обновить меню или описание",type(exc).__name__,flush=True)
+    print("Страниц каталога с фото:", len(list(Path(__file__).with_name("images").glob("page*.jpg"))), flush=True)
     print("Запущен @" + me["username"], flush=True)
     db = sqlite3.connect(os.getenv("SHOP_DB", "orders.db"))
     init(db)

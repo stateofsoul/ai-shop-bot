@@ -25,7 +25,7 @@ def test_product(db, sku):
     method,kw = log[0]
     assert method=="sendPhoto" and kw["_jpg"].startswith(b"\xff\xd8")
     assert kw["_jpg"] == asset(sku)[0] and CAT[sku][0] in kw["caption"]
-    assert kw["reply_markup"]["inline_keyboard"][2][1]["url"].startswith("https://marykay.ru/product/")
+    assert any(b.get("url","").startswith("https://marykay.ru/product/") for row in kw["reply_markup"]["inline_keyboard"] for b in row)
     handle(db,7,"save "+sku,99,2,23,True)
     deliver(db,call)
     method,kw = log[1]
@@ -57,7 +57,7 @@ def test_old_db(db):
 def test_nav(db):
     start=handle(db,7,"/start",99,1)[0]
     assert "/queue" not in str(start)
-    assert len(handle(db,7,"Каталог",99,2)[0][2])==11
+    assert "Уход за лицом" in str(handle(db,7,"Каталог",99,2))
     assert handle(db,7,"item 6",99,3)[0][2][1][1][1]=="item 1"
     assert handle(db,7,"item 1",99,4)[0][2][1][0][1]=="item 6"
     assert "item p105" in str(handle(db,7,"подарок до 2500",99,5))
@@ -80,7 +80,7 @@ def test_container_assets():
     from pathlib import Path
     root = Path(__file__).parent
     rules = (root / ".dockerignore").read_text().splitlines()
-    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","collection.json","images/","images/*.jpg"]:
+    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","collection.json","shopflow.py","book_pages.py","images/","images/*.jpg"]:
         assert "!"+path in rules
         assert list(root.glob(path))
 

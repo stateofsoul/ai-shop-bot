@@ -99,21 +99,21 @@ def test_cart_limit(send):
 @pytest.mark.parametrize("uid", [7,99])
 def test_home_menu(send,uid):
     text,rows = send("/start",uid)
-    assert len(rows)==3 and all(len(row)==2 for row in rows)
-    assert rows[0][1] == ("Подобрать","guide")
-    assert [v for row in rows for _,v in row] == ["Каталог","guide","/new","/deals","fav","/cart"]
+    assert len(rows)==3 and list(map(len,rows))==[2,2,1]
+    assert rows[2][0] == ("Подобрать уход с Юлией","guide")
+    assert [v for row in rows for _,v in row] == ["Каталог","/new","fav","/cart","guide"]
     assert not any(word in str(rows).lower() for word in ("подарок","скоро","сертификат"))
 
 
 @pytest.mark.parametrize("active",[None,"p84","p85"])
 def test_certificate(send,monkeypatch,active):
     monkeypatch.setattr(bot,"offer",lambda:active)
-    _,rows=send("Акции")
+    _,rows=send("Каталог")
     command=dict(pair for row in rows for pair in row)["Подарочный сертификат"]
     text,links=send(command)
     assert "₽" not in text and "Юлии" in text
     assert links[0][0][1]=="https://t.me/Ulia_Kravets"
-    assert links[1][0][1]=="/deals"
+    assert links[1][0][1]=="Каталог"
     assert "пока нет" in send("/cart")[0]
 
 
@@ -129,7 +129,7 @@ def test_pick_confirmation(source):
         assert len(calls)==event and calls[-1]["chat_id"]==7
         return response[0][1], {b["text"]:b for row in calls[-1]["reply_markup"]["inline_keyboard"] for b in row}
     _,buttons=tap(1,source)
-    pick=buttons["Подобрать"]
+    pick=buttons["Подобрать уход с Юлией"]
     assert "url" not in pick
     text,links=tap(2,pick["callback_data"])
     expected="Здравствуйте, хочу подобрать уход для кожи."
@@ -140,6 +140,6 @@ def test_pick_confirmation(source):
     assert (url.scheme,url.netloc,url.path)==("https","t.me","/Ulia_Kravets")
     assert parse_qs(url.query,keep_blank_values=True)=={"text":[expected]}
     _,home=tap(3,links["Остаться в боте"]["callback_data"])
-    assert home["Подобрать"]==pick
+    assert home["Подобрать уход с Юлией"]==pick
     assert not db.execute("SELECT * FROM orders").fetchall()
     db.close()

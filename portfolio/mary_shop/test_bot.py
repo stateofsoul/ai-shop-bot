@@ -199,7 +199,7 @@ def test_main_loop(monkeypatch, tmp_path):
     with pytest.raises(KeyboardInterrupt):
         bot.main()
     methods = dict(calls)
-    assert [entry["command"] for entry in methods["setMyCommands"]["commands"]] == ["start","new","deals","shop","cart","orders","help","id"]
+    assert [entry["command"] for entry in methods["setMyCommands"]["commands"]] == ["start","new","shop","cart","orders","help","id"]
     assert len(methods["setMyShortDescription"]["short_description"])<=120
     assert len(methods["setMyDescription"]["description"])<=512
     assert [p["chat_id"] for name, p in calls if name == "sendMessage"] == [7, 7, 99]
