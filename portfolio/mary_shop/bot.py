@@ -151,7 +151,7 @@ def handle(db, uid, msg, admin, event, mid=None):
             return []
         if msg == "/start":
             say(
-                "Здравствуйте! Это Lumière Beauty. Здесь можно выбрать косметику Mary Kay и оставить заявку продавцу.\n\nЧто ищете? Напишите «крем для рук» или «до 2 000 ₽». Можно сразу открыть каталог.\n\nЭто независимая витрина. Наличие и итоговую цену подтвердит продавец."
+                "Здравствуйте! Это mary bot. Здесь можно выбрать косметику Mary Kay и оставить заявку продавцу.\n\nЧто ищете? Напишите «крем для рук» или «до 2 000 ₽». Можно сразу открыть каталог.\n\nЭто независимая витрина. Наличие и итоговую цену подтвердит продавец."
                 + ("\n\n/queue • новые заявки" if uid == admin else "")
             )
         elif msg == "/help":
@@ -524,6 +524,19 @@ def main():
             sys.exit("Активен webhook. Используйте отдельного бота для polling.")
     except Exception as e:
         sys.exit("Проверьте токен и связь с Telegram. " + type(e).__name__)
+    try:
+        api("setMyCommands",commands=[
+            {"command":"start","description":"Открыть витрину"},
+            {"command":"shop","description":"Посмотреть косметику"},
+            {"command":"cart","description":"Проверить корзину"},
+            {"command":"orders","description":"Мои заявки"},
+            {"command":"help","description":"Как оформить заявку"},
+            {"command":"id","description":"Мой Telegram ID"},
+        ])
+        api("setMyShortDescription",short_description="Независимая витрина косметики Mary Kay. Поиск по названию и цене, избранное и заявки продавцу.")
+        api("setMyDescription",description="Здесь можно выбрать косметику Mary Kay и оставить заявку. Напишите «крем для рук» или «до 2 000 рублей». Цены ориентировочные, наличие уточнит продавец. Бот не принимает оплату.")
+    except Exception as exc:
+        print("Не удалось обновить меню или описание",type(exc).__name__,flush=True)
     print("Запущен @" + me["username"], flush=True)
     db = sqlite3.connect(os.getenv("SHOP_DB", "orders.db"))
     init(db)

@@ -76,14 +76,14 @@ for n, (actor, cmd, index, label, desc) in enumerate(steps):
     )
     q = "<p class=q>" + html.escape(cmd) + "</p>" if n == 1 else ""
     screens.append(
-        f'<section {"" if n==0 else "hidden"}><p class=caption>{desc}</p><div class=phone><header><em>LB</em><b>Lumière Beauty<small>{role} · демонстрация</small></b></header><main>{q}<article>{html.escape(body)}</article>{rows}</main></div></section>'
+        f'<section {"" if n==0 else "hidden"}><p class=caption>{desc}</p><div class=phone><header><em>mb</em><b>mary bot<small>{role} · демонстрация</small></b></header><main>{q}<article>{html.escape(body)}</article>{rows}</main></div></section>'
     )
 db.close()
 page = (
-    """<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Lumière Beauty | Витрина косметики</title>
+    """<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>mary bot | Витрина косметики</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f3ef;color:#402434;font:16px/1.45 system-ui}aside{max-width:950px;margin:4vh auto;display:grid;grid-template-columns:1fr 1.1fr;gap:7%;padding:28px}h1{font:normal clamp(40px,5vw,62px)/1 Georgia;margin:20px 0}small{display:block;color:#805c68;font-size:13px;font-weight:400}nav{display:grid;gap:4px}button{background:none;color:inherit;text-align:left;border:none;border-bottom:1px solid #e0d1cf;padding:10px 16px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#72294c;color:white;border-radius:20px}button:hover{outline:1px solid #9f6b7b}i{font-style:normal;font-size:13px;margin-right:8px}.phone{background:linear-gradient(140deg,#e1cdd4,#f4ddce);border:7px solid #342832;border-radius:36px;overflow:hidden;box-shadow:0 25px 48px #56213922;min-height:570px}header{display:flex;align-items:center;gap:12px;padding:15px 20px;background:#fffafa}em{background:#772d50;color:white;border-radius:50%;padding:12px;font:18px Georgia}main{padding:18px 14px}article,.q{background:white;padding:16px;border-radius:17px 17px 17px 3px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.q{background:#ffe9ed;margin-left:20%}article:first-line{font-weight:bold;color:#772d50}main div{display:flex;gap:4px;margin-top:4px}span{background:#704357;color:white;text-align:center;padding:10px 3px;border-radius:9px;flex:1;font-size:14px}main div:first-of-type span{background:#953f67}.caption{min-height:50px}footer{display:flex;justify-content:space-between;margin-top:10px}footer button{border:1px solid #b397a1;border-radius:24px}@media(max-width:760px){aside{display:block;margin:0 auto;padding:16px;max-width:475px}nav{display:flex;overflow:auto}nav button{white-space:nowrap}h1{margin:10px 0}.phone{min-height:390px}.caption{min-height:0}section{margin-top:5px}}
-</style><aside><div><small>ПОРТФОЛИО　 /　 TELEGRAM</small><h1>Lumière Beauty</h1><p>Выберите шаг покупки. На экране показаны ответы бота из тестового диалога. Кнопки внутри телефона служат образцом. Заказы не отправляются.</p><nav>"""
+</style><aside><div><small>ПОРТФОЛИО　 /　 TELEGRAM</small><h1>mary bot</h1><p>Выберите шаг покупки. На экране показаны ответы бота из тестового диалога. Кнопки внутри телефона служат образцом. Заказы не отправляются.</p><nav>"""
     + "".join(buttons)
     + """</nav></div><div>"""
     + "".join(screens)
