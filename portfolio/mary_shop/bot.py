@@ -9,13 +9,16 @@ else:
     from photos import encode, present
     from dialogue import command, answer, normalize
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError
 
 CAT = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
 URL = "https://marykay.ru/catalog"
 CONSULTANT = "https://t.me/Ulia_Kravets"
-PICK = ("Подобрать ↗", CONSULTANT)
+CARE_DRAFT = "Здравствуйте, хочу подобрать уход для кожи."
+CARE_CHAT = CONSULTANT + "?text=" + quote(CARE_DRAFT, safe="")
+PICK = ("Подобрать", "guide")
 CERTIFICATE = ("Подарочный сертификат", "/certificate")
 SHORT = {
     "1": "Крем Satin Hands",
@@ -303,8 +306,14 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                  [("♡ Избранное", "fav"), basket()]], picture="home",
             )
         elif msg == "guide":
-            say("Юлия поможет выбрать косметику. Напишите ей в Telegram.",
-                [[("Написать Юлии ↗", CONSULTANT)], home, [("Главная","/start")]])
+            say(
+                "Перейти в чат с Юлией?\n\n"
+                "В Telegram откроется личный чат с готовым сообщением.\n\n"
+                f"«{CARE_DRAFT}»\n\n"
+                "Текст можно изменить. Юлия получит его, только когда вы нажмёте «Отправить».",
+                [[("Перейти в чат ↗", CARE_CHAT)], [("Остаться в боте", "/start")]],
+                picture="",
+            )
         elif msg == "compare":
             selection("65","Какую сыворотку выбрать?\n\nMatrix+ подойдёт, если важнее уход за мимическими морщинами. TimeWise Plus+ ориентирована на контур лица.")
         elif op == "picks":
@@ -588,7 +597,7 @@ def deliver(db, call=api):
                     btn["style"] = "success"
                 elif action.startswith("clear "):
                     btn["style"] = "danger"
-                elif btn.get("url") == CONSULTANT or (action.startswith("+ ") and btn["text"] != "+"):
+                elif action == "guide" or btn.get("url") in (CONSULTANT, CARE_CHAT) or (action.startswith("+ ") and btn["text"] != "+"):
                     btn["style"] = "primary"
         args = dict(chat_id=dest, text=body, reply_markup={"inline_keyboard": keyboard})
         delay = min(120, 2**tries)

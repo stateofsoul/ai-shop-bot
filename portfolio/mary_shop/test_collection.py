@@ -100,8 +100,8 @@ def test_cart_limit(send):
 def test_home_menu(send,uid):
     text,rows = send("/start",uid)
     assert len(rows)==3 and all(len(row)==2 for row in rows)
-    assert rows[0][1] == ("Подобрать ↗","https://t.me/Ulia_Kravets")
-    assert [v for row in rows for _,v in row] == ["Каталог",bot.CONSULTANT,"/new","/deals","fav","/cart"]
+    assert rows[0][1] == ("Подобрать","guide")
+    assert [v for row in rows for _,v in row] == ["Каталог","guide","/new","/deals","fav","/cart"]
     assert not any(word in str(rows).lower() for word in ("подарок","скоро","сертификат"))
 
 
@@ -117,14 +117,29 @@ def test_certificate(send,monkeypatch,active):
     assert "пока нет" in send("/cart")[0]
 
 
-def test_pick_is_telegram_url():
+@pytest.mark.parametrize("source",["/start","до 2500","абракадабра"])
+def test_pick_confirmation(source):
+    from urllib.parse import urlsplit, parse_qs
     db=sqlite3.connect(":memory:")
     bot.init(db)
     calls=[]
-    for event,msg in enumerate(["/start","guide","подобрать","сертификат","до 2500"]):
-        bot.handle(db,7,msg,99,event)
-        bot.deliver(db,lambda name,**kw:calls.append(kw["reply_markup"]["inline_keyboard"]))
-        buttons=[b for row in calls[-1] for b in row if b.get("url")=="https://t.me/Ulia_Kravets"]
-        assert len(buttons)==1 and "callback_data" not in buttons[0]
-    assert len(calls)==5
+    def tap(event,command):
+        response = bot.handle(db,7,command,99,event)
+        bot.deliver(db,lambda name,**kw:calls.append(kw))
+        assert len(calls)==event and calls[-1]["chat_id"]==7
+        return response[0][1], {b["text"]:b for row in calls[-1]["reply_markup"]["inline_keyboard"] for b in row}
+    _,buttons=tap(1,source)
+    pick=buttons["Подобрать"]
+    assert "url" not in pick
+    text,links=tap(2,pick["callback_data"])
+    expected="Здравствуйте, хочу подобрать уход для кожи."
+    assert expected in text and "Юлией" in text
+    link=links["Перейти в чат ↗"]
+    assert "callback_data" not in link
+    url=urlsplit(link["url"])
+    assert (url.scheme,url.netloc,url.path)==("https","t.me","/Ulia_Kravets")
+    assert parse_qs(url.query,keep_blank_values=True)=={"text":[expected]}
+    _,home=tap(3,links["Остаться в боте"]["callback_data"])
+    assert home["Подобрать"]==pick
+    assert not db.execute("SELECT * FROM orders").fetchall()
     db.close()
