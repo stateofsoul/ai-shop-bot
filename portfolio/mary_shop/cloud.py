@@ -1,7 +1,9 @@
 """Railway startup: one process, one seller, SQLite on the mounted disk."""
 import hmac
 import os
+import re
 import sqlite3
+from urllib.error import HTTPError
 import time
 from pathlib import Path
 if __package__:
@@ -67,13 +69,20 @@ def run():
         print("Ожидание BOT_TOKEN. Добавьте переменную в Railway и примените изменения.", flush=True)
         while True:
             time.sleep(3600)
+    token = token.removeprefix("BOT_TOKEN=").strip().strip("\"'").removeprefix("bot")
+    if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token):
+        raise SystemExit("Ошибка формата BOT_TOKEN. Скопируйте токен целиком из BotFather.")
     os.environ["BOT_TOKEN"] = token
+    stage = "getMe"
     try:
         info = bot.api("getMe")
         if info["username"].lower() != "mary_beauty_vlg_bot":
             raise SystemExit("Токен относится к другому боту. Запуск остановлен.")
-        if bot.api("getWebhookInfo").get("url"):
+        stage = "getWebhookInfo"
+        if bot.api(stage).get("url"):
             raise SystemExit("Активен webhook. Запуск остановлен.")
+    except HTTPError as exc:
+        raise SystemExit(f"Ошибка Telegram {stage} HTTP {exc.code}") from None
     except Exception as exc:
         raise SystemExit("Проверка Telegram не пройдена: " + type(exc).__name__) from None
     if not os.getenv("ADMIN_ID"):
