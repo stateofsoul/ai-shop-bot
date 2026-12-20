@@ -3,6 +3,8 @@
 import re
 
 TAGS = {
+    **{f"p{i}":"лицо лица" for i in [*range(7,27),*range(33,38),39,40,42,44,*range(46,57),61]},
+    **{f"p{i}":"веки век" for i in range(27,31)},
     "1": "крем руки рук рукам сатин ши чай цитрус",
     "2": "белара духи парфюм аромат вода",
     "3": "маска сухая сухой кожа лицо лица",
@@ -25,6 +27,9 @@ ALIASES = {
     "подобрать средство": "guide",
     "помоги выбрать": "guide",
     "сравнить сыворотки": "compare",
+    "крема": "Кремы и флюиды",
+    "кремы": "Кремы и флюиды",
+    "group кремы": "Кремы и флюиды",
     "каталог": "Каталог",
     "покажи каталог": "Каталог",
     "все товары": "Каталог",
@@ -156,12 +161,18 @@ def answer(query, cat, short, rub, menu):
         "найди",
         "покажите",
     }
+    q = re.sub(r"\bкрем(?:а|ы|ов|ом)\b", "крем", q)
     words = [t for t in re.findall("[а-яa-z]+", q) if len(t) >= 3 and t not in stop]
+    if "крем" in words:
+        words = [{"дневные":"дневной","ночные":"ночной","жирная":"жирной","сухая":"сухой"}.get(w,w) for w in words]
     if any(w.startswith(("смы","снят","сним","удал","демакияж")) for w in words):
         words = ["снять" if w.startswith(("сним","удал")) else w for w in words if not w.startswith("туш")]
     hits = []
     for k, (name, price) in cat.items():
         labels = (name + " " + short[k] + " " + TAGS.get(k,"")).casefold().replace("ё","е").replace("«"," ").replace("-"," ").split()
+        if "крем" in words and not set(words).intersection({"пудра", "маска", "активатор"}):
+            if "крем" not in name.casefold().split() and "крем" not in TAGS.get(k,"").split():
+                continue
         if "вода" in labels and "мицеллярная" not in labels:
             labels += ["духи","аромат","парфюм"]
         if (maximum is None or price <= maximum) and all(
@@ -174,7 +185,7 @@ def answer(query, cat, short, rub, menu):
         )
     hits.sort(key=lambda k: cat[k][1])
     rows = [[(short[k] + " · " + rub(cat[k][1]), "item " + k)] for k in hits]
-    text = "Выберите средство, чтобы посмотреть фото и описание. Цены ориентировочные."
+    text = "Нажмите на название, чтобы открыть карточку. Цены ориентировочные."
     if len(hits) == 1:
         name, price = cat[hits[0]]
         text = f"{name}\nОриентировочная цена {rub(price)}. Наличие уточнит продавец."

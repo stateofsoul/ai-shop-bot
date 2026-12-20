@@ -26,7 +26,7 @@ def test_product(db, sku):
     assert method=="sendPhoto" and kw["_jpg"].startswith(b"\xff\xd8")
     assert kw["_jpg"] == asset(sku)[0] and CAT[sku][0] in kw["caption"]
     assert kw["reply_markup"]["inline_keyboard"][2][1]["url"].startswith("https://marykay.ru/product/")
-    handle(db,7,"heart "+sku,99,2,23,True)
+    handle(db,7,"save "+sku,99,2,23,True)
     deliver(db,call)
     method,kw = log[1]
     assert method=="editMessageMedia" and kw["message_id"]==23
@@ -57,7 +57,7 @@ def test_old_db(db):
 def test_nav(db):
     start=handle(db,7,"/start",99,1)[0]
     assert "/queue" not in str(start)
-    assert len(handle(db,7,"Каталог",99,2)[0][2])==10
+    assert len(handle(db,7,"Каталог",99,2)[0][2])==11
     assert handle(db,7,"item 6",99,3)[0][2][1][1][1]=="item 1"
     assert handle(db,7,"item 1",99,4)[0][2][1][0][1]=="item 6"
     assert "item p105" in str(handle(db,7,"подарок до 2500",99,5))

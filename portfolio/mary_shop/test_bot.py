@@ -62,10 +62,10 @@ def test_stale_checkout(send):
 
 
 def test_fav(send):
-    send("heart 2")
+    send("save 2")
     assert "Belara" in str(send("fav"))
     assert "Belara" not in str(send("fav", 8))
-    send("heart 2")
+    send("unsave 2")
     assert "Belara" not in str(send("fav"))
 
 

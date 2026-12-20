@@ -28,7 +28,7 @@ def test_product_card(send,sku):
     assert bot.CAT[sku][0] in text and d["price"]>0
     assert bot.BOOK+"#page="+str(d["p"]) in str(rows)
     assert 40<=d["p"]<=51
-    assert "Убрать" in str(send("heart "+sku))
+    assert "Убрать" in str(send("save "+sku))
     assert bot.CAT[sku][0] in send("fav")[0]
     assert "Здесь появятся" in send("fav",8)[0]
 

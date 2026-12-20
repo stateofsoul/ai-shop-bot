@@ -67,7 +67,7 @@ def check():
         elif action == "stale":
             cmd = "buy -1"
         elif action == "favorite":
-            cmd = "heart " + k
+            cmd = ("save " if event % 2 else "unsave ") + k
         elif action == "question":
             cmd = "крем для рук"
         elif action == "stranger" and receipts:
