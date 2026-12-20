@@ -12,3 +12,6 @@
 
 !shopflow.py
 !images/*.zip
+
+!prepare_new.py
+!new_photos.json

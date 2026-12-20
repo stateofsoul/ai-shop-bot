@@ -19,7 +19,10 @@ for path in IMAGES.glob("catalog*.zip"):
 def asset(name):
     if not name.isalnum():
         raise ValueError("Invalid asset")
-    if name in PRODUCTS:
+    high = IMAGES / "hi" / (name + ".jpg")
+    if high.is_file():
+        data = high.read_bytes()
+    elif name in PRODUCTS:
         with ZipFile(PRODUCTS[name]) as archive:
             data = archive.read(name + ".jpg")
     else:

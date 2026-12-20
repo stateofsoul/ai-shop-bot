@@ -824,6 +824,7 @@ def main():
     except Exception as exc:
         print("Не удалось обновить меню или описание",type(exc).__name__,flush=True)
     print("Карточек с фото:", len(DATA.keys() & PRODUCTS.keys()), flush=True)
+    print("Фото высокого разрешения:",len(list(Path(__file__).with_name("images").glob("hi/*.jpg"))),flush=True)
     print("Запущен @" + me["username"], flush=True)
     db = sqlite3.connect(os.getenv("SHOP_DB", "orders.db"))
     init(db)
