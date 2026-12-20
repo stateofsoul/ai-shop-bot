@@ -66,7 +66,8 @@ def test_pages(send,cmd):
             title,rows=send(buttons["Дальше ›"])
     assert len(set(found))==len(found)
     if cmd=="/new":
-        assert len(found)==12 and all(bot.DATA[k]["new"] for k in found)
+        assert len(found)==14 and all(bot.DATA[k]["new"] for k in found[:-2])
+        assert set(found[-2:])=={"p124","p145"}
     elif cmd=="/soon":
         assert set(found)=={"p124","p145"}
     elif cmd=="до 2500":
@@ -93,3 +94,37 @@ def test_cart_limit(send):
     assert "2 ×" in send("+ p1")[0]
     send("- p0")
     assert bot.CAT["p8"][0] in send("+ p8")[0]
+
+
+@pytest.mark.parametrize("uid", [7,99])
+def test_home_menu(send,uid):
+    text,rows = send("/start",uid)
+    assert len(rows)==3 and all(len(row)==2 for row in rows)
+    assert rows[0][1] == ("Подобрать ↗","https://t.me/Ulia_Kravets")
+    assert [v for row in rows for _,v in row] == ["Каталог",bot.CONSULTANT,"/new","/deals","fav","/cart"]
+    assert not any(word in str(rows).lower() for word in ("подарок","скоро","сертификат"))
+
+
+@pytest.mark.parametrize("active",[None,"p84","p85"])
+def test_certificate(send,monkeypatch,active):
+    monkeypatch.setattr(bot,"offer",lambda:active)
+    _,rows=send("Акции")
+    command=dict(pair for row in rows for pair in row)["Подарочный сертификат"]
+    text,links=send(command)
+    assert "₽" not in text and "Юлии" in text
+    assert links[0][0][1]=="https://t.me/Ulia_Kravets"
+    assert links[1][0][1]=="/deals"
+    assert "пока нет" in send("/cart")[0]
+
+
+def test_pick_is_telegram_url():
+    db=sqlite3.connect(":memory:")
+    bot.init(db)
+    calls=[]
+    for event,msg in enumerate(["/start","guide","подобрать","сертификат","до 2500"]):
+        bot.handle(db,7,msg,99,event)
+        bot.deliver(db,lambda name,**kw:calls.append(kw["reply_markup"]["inline_keyboard"]))
+        buttons=[b for row in calls[-1] for b in row if b.get("url")=="https://t.me/Ulia_Kravets"]
+        assert len(buttons)==1 and "callback_data" not in buttons[0]
+    assert len(calls)==5
+    db.close()

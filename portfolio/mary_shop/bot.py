@@ -14,6 +14,9 @@ from urllib.error import HTTPError
 
 CAT = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
 URL = "https://marykay.ru/catalog"
+CONSULTANT = "https://t.me/Ulia_Kravets"
+PICK = ("Подобрать ↗", CONSULTANT)
+CERTIFICATE = ("Подарочный сертификат", "/certificate")
 SHORT = {
     "1": "Крем Satin Hands",
     "2": "Аромат Belara",
@@ -176,6 +179,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 + [
                     [("Отправить заявку · " + rub(sum(CAT[k][1]*q for k,q in items)), f"buy {event}")],
                     [("Ещё товары", "Каталог"), ("Очистить корзину", "clear?")],
+                    [("Мои заявки", "/orders"), ("Как заказать?", "/help")],
                 ],
             )
 
@@ -270,45 +274,44 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             if pages>1:
                 rows.append([("‹ Назад",f"browse {scope} {(page-1)%pages}"),("Дальше ›",f"browse {scope} {(page+1)%pages}")])
             say(f"{title} · {len(ids)}\nСтраница {page+1} из {pages}\n\nЦены для ориентира. Нажмите на название, чтобы открыть карточку.",
-                rows+[home,[("Подобрать ещё","guide"),("Главная","/start")]],picture="")
+                rows+[home,[PICK,("Главная","/start")]],picture="")
 
         if op == "browse":
             title, ids = view(key)
             selection(ids,title,int(parts[2]) if len(parts)==3 and re.fullmatch("[0-9]{1,4}",parts[2]) else 0,key)
         elif msg == "/new":
-            selection([k for k,d in DATA.items() if d["new"]],"✨ Новинки декабря 2026")
+            new = [k for k,d in DATA.items() if d["new"] and not d.get("soon")]
+            soon = [k for k,d in DATA.items() if d.get("soon")]
+            selection(new + soon, "✨ Новинки и анонсы")
         elif msg == "/soon":
             selection([k for k,d in DATA.items() if d.get("soon")],"Скоро в продаже")
+        elif msg == "/certificate":
+            say("Подарочный сертификат\n\nНапишите Юлии, чтобы узнать, есть ли сейчас сертификаты, на какую сумму и как ими воспользоваться.",
+                [[("Написать Юлии ↗", CONSULTANT)], [("‹ Акции", "/deals"), ("Главная", "/start")]], picture="")
         elif msg == "/deals":
             if special:
                 shade,end = ("Сапфир",30) if special=="p84" else ("Изумруд",15)
                 say(f"Подводка «{shade}» за 1 ₽\n\nДо {end} декабря 2026 года, 23:59 мск. На marykay.ru соберите корзину от 5 200 ₽ после скидок, без доставки. При оформлении добавьте одну подводку за 1 ₽. Количество ограничено.\n\nАкция действует только на сайте. В заявке через бота скидки нет.",
-                    [[("Условия на marykay.ru ↗",PROMO)],[("Посмотреть подводку","item "+special)],home,[("Главная","/start")]],picture="")
+                    [[("Условия на marykay.ru ↗",PROMO)],[("Посмотреть подводку","item "+special)],[CERTIFICATE],home,[("Главная","/start")]],picture="")
             else:
-                say("Сейчас в боте нет подтверждённых акций.",[[("Mary Kay Россия ↗",URL)],home,[("Главная","/start")]])
+                say("Сейчас в боте нет подтверждённых акций.",[[CERTIFICATE],[("Mary Kay Россия ↗",URL)],home,[("Главная","/start")]])
         elif msg == "/start":
             say(
-                "Здравствуйте! Что подбираете?\n\nМожно написать своими словами, например «крем для рук» или «подарок до 2 500 ₽».\n\nmary bot · независимая витрина Mary Kay. Цену и наличие уточнит продавец.",
-                [[("Каталог · "+str(len(CAT)), "Каталог"),("Подобрать","guide")],
-                 [("✨ Новинки","/new"),("🎁 Акции","/deals")],
-                 [("До 2 500 ₽","до 2500"),("Скоро в продаже","/soon")],
-                 [("♡ Избранное", "fav"), basket()],
-                 [("Мои заявки","Мои заявки"),("Как заказать?", "/help")]] + menu[3:], picture="home",
+                "Здравствуйте! Что ищете?\n\nНапишите название средства или откройте каталог. Если нужна помощь, нажмите «Подобрать», чтобы написать Юлии.\n\nmary bot · независимая витрина Mary Kay. Цену и наличие уточнит Юлия.",
+                [[("Каталог", "Каталог"), PICK],
+                 [("✨ Новинки","/new"),("Акции","/deals")],
+                 [("♡ Избранное", "fav"), basket()]], picture="home",
             )
-        elif msg in ("guide","подобрать средство","помоги выбрать"):
-            say("Что вам нужно?\n\nВыберите задачу или напишите свой бюджет.",
-                [[("Смягчить руки","item 1 1"),("Снять макияж","item 4 4")],
-                 [("Уход за сухой кожей лица","item 3 3")],
-                 [("Сравнить сыворотки","compare"),("Выбрать аромат","group Ароматы")],
-                 [("Подарок до 2 500 ₽","до 2500")],
-                 [("Главная","/start"),basket()]],picture="home")
+        elif msg == "guide":
+            say("Юлия поможет выбрать косметику. Напишите ей в Telegram.",
+                [[("Написать Юлии ↗", CONSULTANT)], home, [("Главная","/start")]])
         elif msg == "compare":
             selection("65","Какую сыворотку выбрать?\n\nMatrix+ подойдёт, если важнее уход за мимическими морщинами. TimeWise Plus+ ориентирована на контур лица.")
         elif op == "picks":
             selection(key, "Ваша подборка")
         elif msg == "/help":
             say(
-                "Как заказать\n\n1. Выберите товар и нажмите «В корзину».\n2. Проверьте количество и сумму.\n3. Нажмите «Отправить заявку».\n\nОтвет продавца придёт сюда. Статус можно посмотреть в разделе «Мои заявки». Бот не принимает оплату."
+                "Как заказать\n\n1. Выберите товар и нажмите «В корзину».\n2. Проверьте количество и сумму.\n3. Нажмите «Отправить заявку».\n\nОтвет продавца придёт сюда. Чтобы проверить статус, откройте «Мои заявки» в меню команд. Бот не принимает оплату."
             )
         elif msg == "/id":
             say(f"Ваш Telegram ID в этом чате {uid}.")
@@ -320,7 +323,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             buttons = [(g,"group "+g) for g in GROUPS]
             rows = [buttons[i:i+2] for i in range(0,len(buttons),2)]
             say("Каталог Mary Kay · декабрь 2026\n\nВыберите раздел или напишите, что ищете. Например, «дневной крем» или «тушь до 2 500 ₽». Можно ввести артикул.",
-                rows+[[("✨ Новинки","/new"),("🎁 Акции","/deals")],[("Весь каталог Mary Kay ↗",URL)],[("Главная","/start"),basket()]],picture="")
+                rows+[[("✨ Новинки","/new"),("Акции","/deals")],[("Весь каталог Mary Kay ↗",URL)],[("Главная","/start"),basket()]],picture="")
         elif msg == "fav":
             selection(favorites(), FAV)
         elif normalize(msg) in NAMES:
@@ -539,7 +542,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             if matches:
                 selection(matches,"Ваша подборка")
             elif "ничего не нашлось" in body:
-                say(body, [[("Весь каталог Mary Kay ↗",URL)],home,[("Подобрать средство","guide")]])
+                say(body, [[("Весь каталог Mary Kay ↗",URL)],home,[PICK]])
             else:
                 say(body, rows)
     return out
@@ -585,7 +588,7 @@ def deliver(db, call=api):
                     btn["style"] = "success"
                 elif action.startswith("clear "):
                     btn["style"] = "danger"
-                elif action == "guide" or (action.startswith("+ ") and btn["text"] != "+"):
+                elif btn.get("url") == CONSULTANT or (action.startswith("+ ") and btn["text"] != "+"):
                     btn["style"] = "primary"
         args = dict(chat_id=dest, text=body, reply_markup={"inline_keyboard": keyboard})
         delay = min(120, 2**tries)

@@ -96,8 +96,8 @@ def test_budget_navigation(db):
 
 
 def test_guide(db):
-    assert "guide" in str(handle(db,7,"/start",99,1))
-    assert "Снять макияж" in str(handle(db,7,"guide",99,2))
+    assert "https://t.me/Ulia_Kravets" in str(handle(db,7,"/start",99,1))
+    assert "Написать Юлии" in str(handle(db,7,"guide",99,2))
     assert "Matrix+" in str(handle(db,7,"compare",99,3))
     assert "Тушь" in str(handle(db,7,"хочу купить тушь",99,4))
     assert "110 мл" in str(handle(db,7,"смыть водостойкую тушь",99,5))
