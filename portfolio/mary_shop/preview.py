@@ -20,7 +20,7 @@ steps = [
         "Каталог",
         0,
         "Каталог",
-        "В витрине шесть средств. Можно открыть категорию или конкретный товар.",
+        "В витрине шесть средств. Выберите товар, чтобы открыть его карточку.",
     ),
     (
         7,
@@ -75,8 +75,10 @@ for n, (actor, cmd, index, label, desc) in enumerate(steps):
         f'<button onclick="show({n})" aria-pressed="{str(n==0).lower()}"><i>{n+1:02}</i> {label}</button>'
     )
     q = "<p class=q>" + html.escape(cmd) + "</p>" if n == 1 else ""
+    picture = db.execute("SELECT picture FROM outbox WHERE dest=? ORDER BY id DESC LIMIT 1",(dest,)).fetchone()[0]
+    photo = f'<img src="images/{picture}.jpg" style="width:100%;max-height:230px;object-fit:contain;background:white;border-radius:14px" alt="">' if picture else ""
     screens.append(
-        f'<section {"" if n==0 else "hidden"}><p class=caption>{desc}</p><div class=phone><header><em>mb</em><b>mary bot<small>{role} · демонстрация</small></b></header><main>{q}<article>{html.escape(body)}</article>{rows}</main></div></section>'
+        f'<section {"" if n==0 else "hidden"}><p class=caption>{desc}</p><div class=phone><header><em>mb</em><b>mary bot<small>{role} · демонстрация</small></b></header><main>{q}{photo}<article>{html.escape(body)}</article>{rows}</main></div></section>'
     )
 db.close()
 page = (

@@ -20,7 +20,9 @@ def check():
     admin = 99
 
     def transport(method, **kw):
-        assert len(kw["text"].encode("utf-16-le")) // 2 <= 4096
+        content = kw.get("media", kw)
+        text = content.get("caption", content.get("text"))
+        assert len(text.encode("utf-16-le")) // 2 <= (1024 if "caption" in content else 4096)
         for row in kw["reply_markup"]["inline_keyboard"]:
             assert row
             for b in row:

@@ -3,8 +3,10 @@
 import json, os, sqlite3, sys, time, re
 
 if __package__:
+    from .photos import encode, present
     from .dialogue import command, answer
 else:
+    from photos import encode, present
     from dialogue import command, answer
 from pathlib import Path
 from urllib.request import urlopen, Request
@@ -23,28 +25,28 @@ SHORT = {
 INFO = {
     "1": (
         "Руки",
-        "Крем с маслом ши",
+        "Масло ши и лёгкий аромат белого чая с цитрусом. Попробуйте наносить после мытья рук.",
         "pitatel-nyi-krem-dlia-ruk-s-maslom-shi-satin-hands_10092699",
     ),
     "2": (
         "Парфюмерия",
-        "Цветочная композиция с нотами лилии и акации",
+        "Цветочный аромат с нотами лилии и акации. Если выбираете в подарок, уточните у продавца, можно ли попробовать аромат.",
         "parfiumernaia-voda-belara_10109674",
     ),
-    "3": ("Лицо", "Маска для сухой кожи", ""),
+    "3": ("Лицо", "Маска из серии Customized Skincare. Это версия для сухой кожи, на тюбике ищите цифру 1.", "maska-dlia-sukhoi-kozhi-customized-skincare_10228072"),
     "4": (
         "Демакияж",
-        "Средство для снятия макияжа с глаз",
+        "Двухфазное средство. Перед использованием встряхните флакон и нанесите немного на ватный диск.",
         "obezzhirennoe-sredstvo-dlia-sniatiia-makiiazha-s-glaz-mary-kay_10035570",
     ),
     "5": (
         "Лицо",
-        "Уход за контуром лица",
+        "Для ухода за овалом лица. Если выбираете между двумя сыворотками, в следующей карточке найдёте Matrix+ для ухода за кожей с морщинами.",
         "syvorotka-dlia-lifting-effekta-kontura-litsa-timewise-plus-_10109827",
     ),
     "6": (
         "Лицо",
-        "Сыворотка-концентрат для ухода за кожей лица",
+        "Концентрат с пипеткой для точного дозирования. Подробный состав и способ применения есть в карточке Mary Kay.",
         "syvorotka-kontsentrat-d-sokr-morshchin-matriks-intelliderm-sol-_10160789",
     ),
 }
@@ -56,6 +58,7 @@ def rub(n):
 
 def init(db):
     db.executescript("""
+ CREATE TABLE IF NOT EXISTS photo_cache(hash TEXT PRIMARY KEY,fid TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS cart(uid INTEGER, sku TEXT, qty INTEGER, PRIMARY KEY(uid,sku));
  CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, receipt TEXT,
  status TEXT DEFAULT 'Новая', created TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -64,9 +67,11 @@ def init(db):
  CREATE TABLE IF NOT EXISTS review(uid PRIMARY KEY,receipt,nonce);
  CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY,dest,body,keys,mid,tries DEFAULT 0,due DEFAULT 0);
  """)
+    if "picture" not in {r[1] for r in db.execute("PRAGMA table_info(outbox)")}:
+        db.execute("ALTER TABLE outbox ADD COLUMN picture TEXT")
 
 
-def handle(db, uid, msg, admin, event, mid=None):
+def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
     out = []
     with db:
         if not db.execute(
@@ -86,18 +91,19 @@ def handle(db, uid, msg, admin, event, mid=None):
         if uid == admin:
             menu.append([("Заявки покупателей", "/queue")])
 
-        def say(body, keys=None, dest=uid):
+        def say(body, keys=None, dest=uid, picture=None):
             keys = menu if keys is None else keys
             if mid and dest == uid and not out:
                 db.execute("DELETE FROM outbox WHERE dest=? AND mid=?", (dest, mid))
             out.append((dest, body, keys))
             db.execute(
-                "INSERT INTO outbox(dest,body,keys,mid) VALUES(?,?,?,?)",
+                "INSERT INTO outbox(dest,body,keys,mid,picture) VALUES(?,?,?,?,?)",
                 (
                     dest,
                     body,
                     json.dumps(keys),
                     mid if dest == uid and len(out) == 1 else None,
+                    picture or ("home" if was_photo and dest == uid and len(out)==1 else None),
                 ),
             )
 
@@ -123,16 +129,16 @@ def handle(db, uid, msg, admin, event, mid=None):
             rows = [
                 [
                     ("−", "- " + k),
-                    (CAT[k][0][:16] + " · " + str(q), "item " + k),
+                    ({"1":"Крем","2":"Belara","3":"Маска","4":"Демакияж","5":"TimeWise","6":"Matrix+"}[k] + " · " + str(q), "item " + k),
                     ("+", "+ " + k),
                 ]
                 for k, q in items
             ]
             say(
                 note
-                + "КОРЗИНА\n\n"
+                + "🛍 Корзина\n\n"
                 + body
-                + "\n\nПроверьте состав заявки. После отправки продавец уточнит наличие, цену и способ получения. Деньги не спишутся.",
+                + "\n\nПроверьте количество. Продавец уточнит цену и доставку в чате. Оплаты сейчас нет.",
                 rows
                 + [
                     [("Отправить заявку", f"buy {event}")],
@@ -149,10 +155,29 @@ def handle(db, uid, msg, admin, event, mid=None):
         }
         if op == "/pair":
             return []
+        def product(k):
+            _, desc, slug = INFO[k]
+            ids = list(CAT)
+            idx = ids.index(k)
+            previous, following = ids[idx-1], ids[(idx+1) % len(ids)]
+            say(
+                f"{CAT[k][0]}\n\n{desc}\n\nОколо {rub(CAT[k][1])}   ·   {idx+1} из {len(ids)}",
+                [
+                    [("В корзину  ·  " + rub(CAT[k][1]), "+ " + k)],
+                    [("‹ Предыдущий", "item "+previous), ("Следующий ›", "item "+following)],
+                    [("♥ Убрать" if k in saved else "♡ Сохранить", "heart "+k),
+                     ("На сайте ↗", "https://marykay.ru/product/"+slug)],
+                    [("Каталог", "Каталог"), ("Корзина", "/cart"), ("Меню", "/start")],
+                ], picture=k,
+            )
+
         if msg == "/start":
             say(
-                "Здравствуйте! Это mary bot. Здесь можно выбрать косметику Mary Kay и оставить заявку продавцу.\n\nЧто ищете? Напишите «крем для рук» или «до 2 000 ₽». Можно сразу открыть каталог.\n\nЭто независимая витрина. Наличие и итоговую цену подтвердит продавец."
-                + ("\n\n/queue • новые заявки" if uid == admin else "")
+                "Здравствуйте! Я mary bot 🌸\n\nПомогу выбрать косметику Mary Kay. Напишите, что ищете, например «крем для рук» или «подарок до 2 500 ₽».\n\nЭто независимая витрина. Цену и наличие уточнит продавец.",
+                [[("Смотреть каталог", "Каталог")],
+                 [("🎁 До 2 500 ₽", "до 2500"), ("Как заказать?", "/help")],
+                 [("♡ Избранное", "fav"), ("🛍 Корзина", "/cart")],
+                 [("Мои заявки","Мои заявки")]] + menu[2:], picture="home",
             )
         elif msg == "/help":
             say(
@@ -165,31 +190,14 @@ def handle(db, uid, msg, admin, event, mid=None):
                 "Я понимаю текст и нажатия кнопок. Напишите название товара или откройте каталог."
             )
         elif msg in ("Каталог", "/shop", "fav") or op == "group":
-            groups = list(dict.fromkeys(INFO[k][0] for k in CAT))
-            subset = [
-                k
-                for k in CAT
-                if (msg != "fav" or k in saved) and (op != "group" or INFO[k][0] == key)
-            ]
-            rows = [[(SHORT[k] + " · " + rub(CAT[k][1]), "item " + k)] for k in subset]
-            if msg != "fav":
-                rows = [
-                    [(g, "group " + g) for g in groups[i : i + 2]]
-                    for i in range(0, len(groups), 2)
-                ] + rows
-            title = "ИЗБРАННОЕ" if msg == "fav" else "КАТАЛОГ"
-            say(
-                title
-                + "   /   "
-                + str(len(subset))
-                + "\n\n"
-                + (
-                    "Выберите средство, чтобы посмотреть карточку."
-                    if subset
-                    else "Добавьте средство из каталога кнопкой ♡."
-                ),
-                rows + menu,
-            )
+            subset = [k for k in CAT if (msg != "fav" or k in saved)
+                      and (op != "group" or INFO[k][0] == key)]
+            rows = [[(SHORT[k]+" · "+rub(CAT[k][1]), "item "+k)] for k in subset]
+            title = "♡ Избранное" if msg == "fav" else "Каталог Mary Kay"
+            note = "Откройте товар, чтобы посмотреть фото. Цены ориентировочные." if rows else "Здесь появятся товары, которые вы сохраните кнопкой «♡ Сохранить»."
+            if msg == "fav" or op == "group":
+                rows.append([("Все товары", "Каталог")])
+            say(title+"\n\n"+note, rows + [[("‹ Меню", "/start"), ("🛍 Корзина", "/cart")]], picture="home")
         elif op in ("item", "heart") and key in CAT:
             k = key
             if op == "heart":
@@ -199,19 +207,7 @@ def handle(db, uid, msg, admin, event, mid=None):
                 else:
                     db.execute("INSERT INTO favorites VALUES(?,?)", (uid, k))
                     saved.add(k)
-            group, desc, slug = INFO[k]
-            link = "https://marykay.ru/product/" + slug if slug else URL
-            say(
-                f"{group.upper()}   /   MARY KAY\n\n{CAT[k][0]}\n{desc}\n\n{rub(CAT[k][1])}   ·   ориентировочно",
-                [
-                    [
-                        ("В корзину  +", "+ " + k),
-                        ("♥ Убрать" if k in saved else "♡ Сохранить", "heart " + k),
-                    ],
-                    [("На сайте Mary Kay ↗", link)],
-                ]
-                + menu,
-            )
+            product(k)
         elif op in ("+", "-") and key in CAT:
             current = db.execute(
                 "SELECT qty FROM cart WHERE uid=? AND sku=?", (uid, key)
@@ -288,9 +284,9 @@ def handle(db, uid, msg, admin, event, mid=None):
             ).fetchall()
             nav = []
             if page:
-                nav.append(("‹ Назад", f"{cmd} {page-1}"))
+                nav.append(("‹ Предыдущий", f"{cmd} {page-1}"))
             if len(rows) > 12:
-                nav.append(("Дальше ›", f"{cmd} {page+1}"))
+                nav.append(("Следующий ›", f"{cmd} {page+1}"))
             say(
                 f"ЗАЯВКИ   /   стр. {page+1}" if rows else "Нет заявок",
                 [[(f"№{i}   ·   {status}", f"order {i}")] for i, status in rows[:12]]
@@ -394,7 +390,14 @@ def handle(db, uid, msg, admin, event, mid=None):
                         admin if op == "cancel" else owner,
                     )
         else:
-            say(*answer(msg, CAT, SHORT, rub, menu))
+            body, rows = answer(msg, CAT, SHORT, rub, menu)
+            matches = [v.split()[1] for row in rows for _,v in row if v.startswith("item ")]
+            if len(matches)==1:
+                product(matches[0])
+            elif matches:
+                say(body, rows[:-len(menu)] + [home, [("‹ Меню","/start")]], picture="home")
+            else:
+                say(body, rows)
     return out
 
 
@@ -406,10 +409,11 @@ def actions(oid):
 
 
 def api(method, **params):
+    data, content_type = encode(params)
     req = Request(
         "https://api.telegram.org/bot" + os.environ["BOT_TOKEN"] + "/" + method,
-        json.dumps(params).encode(),
-        {"Content-Type": "application/json"},
+        data,
+        {"Content-Type": content_type},
     )
     with urlopen(req, timeout=40) as res:
         data = json.load(res)
@@ -419,8 +423,8 @@ def api(method, **params):
 
 
 def deliver(db, call=api):
-    for i, dest, body, keys, mid, tries in db.execute(
-        "SELECT id,dest,body,keys,mid,tries FROM outbox WHERE due<=? AND tries<8 ORDER BY id LIMIT 30",
+    for i, dest, body, keys, mid, tries, picture in db.execute(
+        "SELECT id,dest,body,keys,mid,tries,picture FROM outbox WHERE due<=? AND tries<8 ORDER BY id LIMIT 30",
         (time.time(),),
     ).fetchall():
         keyboard = [
@@ -433,7 +437,9 @@ def deliver(db, call=api):
         args = dict(chat_id=dest, text=body, reply_markup={"inline_keyboard": keyboard})
         delay = min(120, 2**tries)
         try:
-            if mid:
+            if picture and present(db, call, args, mid, picture):
+                pass
+            elif mid and not picture:
                 try:
                     call("editMessageText", message_id=mid, **args)
                 except HTTPError as ex:
@@ -485,6 +491,7 @@ def process(db, update, admin, call=api):
             admin,
             update["update_id"],
             m.get("message_id") if cb else None,
+            bool(cb and m.get("photo")),
         )
 
 

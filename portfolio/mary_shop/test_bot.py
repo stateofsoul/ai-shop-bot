@@ -131,7 +131,7 @@ def test_inline():
         deliver(db, call)
 
     tap(1, "Каталог")
-    assert [x[0] for x in log] == ["answerCallbackQuery", "editMessageText"]
+    assert [x[0] for x in log] == ["answerCallbackQuery", "editMessageMedia"]
     for i, k in enumerate(CAT):
         tap(i + 2, "item " + k)
     tap(9, "+ 1")
@@ -170,6 +170,10 @@ def test_main_loop(monkeypatch, tmp_path):
 
     def transport(req, timeout):
         name = req.full_url.split("/")[-1]
+        if name == "sendPhoto":
+            assert b"image/jpeg" in req.data and b"attach://upload" in req.data
+            assert b'name="chat_id"\r\n\r\n7\r\n' in req.data
+            return io.BytesIO(b'{"ok":true,"result":{"photo":[{"file_id":"demo"}]}}')
         params = json.loads(req.data)
         calls.append((name, params))
         result = True
@@ -198,7 +202,7 @@ def test_main_loop(monkeypatch, tmp_path):
     assert [entry["command"] for entry in methods["setMyCommands"]["commands"]] == ["start","shop","cart","orders","help","id"]
     assert len(methods["setMyShortDescription"]["short_description"])<=120
     assert len(methods["setMyDescription"]["description"])<=512
-    assert [p["chat_id"] for name, p in calls if name == "sendMessage"] == [7, 7, 7, 99]
+    assert [p["chat_id"] for name, p in calls if name == "sendMessage"] == [7, 7, 99]
 
 
 def test_changed_price(send, monkeypatch):
