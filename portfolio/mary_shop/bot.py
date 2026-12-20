@@ -25,28 +25,28 @@ SHORT = {
 INFO = {
     "1": (
         "Руки",
-        "Масло ши и лёгкий аромат белого чая с цитрусом. Попробуйте наносить после мытья рук.",
+        "Если после мытья рук кожа кажется сухой, попробуйте крем с маслом ши. У него лёгкий аромат белого чая и цитруса.",
         "pitatel-nyi-krem-dlia-ruk-s-maslom-shi-satin-hands_10092699",
     ),
     "2": (
         "Парфюмерия",
-        "Цветочный аромат с нотами лилии и акации. Если выбираете в подарок, уточните у продавца, можно ли попробовать аромат.",
+        "Для тех, кто любит цветочные ароматы с тёплым шлейфом. Сначала слышны ягоды, затем лилия и акация, а в конце остаются сандал и мускус.",
         "parfiumernaia-voda-belara_10109674",
     ),
-    "3": ("Лицо", "Маска из серии Customized Skincare. Это версия для сухой кожи, на тюбике ищите цифру 1.", "maska-dlia-sukhoi-kozhi-customized-skincare_10228072"),
+    "3": ("Лицо", "Кремовая маска для сухой кожи. Увлажняет и мягко отшелушивает за счёт мелких частиц. Без отдушек.", "maska-dlia-sukhoi-kozhi-customized-skincare_10228072"),
     "4": (
         "Демакияж",
-        "Двухфазное средство. Перед использованием встряхните флакон и нанесите немного на ватный диск.",
+        "Снимает даже водостойкую тушь. Встряхните флакон и нанесите несколько капель на ватный диск.",
         "obezzhirennoe-sredstvo-dlia-sniatiia-makiiazha-s-glaz-mary-kay_10035570",
     ),
     "5": (
         "Лицо",
-        "Для ухода за овалом лица. Если выбираете между двумя сыворотками, в следующей карточке найдёте Matrix+ для ухода за кожей с морщинами.",
+        "Если хочется сделать овал лица визуально более чётким, присмотритесь к TimeWise Plus+. Для ухода за мимическими морщинами сравните её с Matrix+.",
         "syvorotka-dlia-lifting-effekta-kontura-litsa-timewise-plus-_10109827",
     ),
     "6": (
         "Лицо",
-        "Концентрат с пипеткой для точного дозирования. Подробный состав и способ применения есть в карточке Mary Kay.",
+        "Если вас больше беспокоят мимические морщины, чем контур лица, присмотритесь к Matrix+. Пипеткой удобно отмерять средство.",
         "syvorotka-kontsentrat-d-sokr-morshchin-matriks-intelliderm-sol-_10160789",
     ),
 }
@@ -86,12 +86,18 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 if k not in CAT
             ],
         )
-        home = [("Каталог", "Каталог"), ("Корзина", "Корзина")]
-        menu = [home, [("♡ Избранное", "fav"), ("Мои заявки", "Мои заявки")]]
+        def basket():
+            n = db.execute("SELECT coalesce(sum(qty),0) FROM cart WHERE uid=?", (uid,)).fetchone()[0]
+            return ("🛍 Корзина" + (f" · {n}" if n else ""), "/cart")
+
+        home = [("Каталог", "Каталог"), basket()]
+        menu = [home, [("♡ Избранное", "fav"), ("Мои заявки", "Мои заявки")], [("Главная", "/start")]]
         if uid == admin:
             menu.append([("Заявки покупателей", "/queue")])
 
         def say(body, keys=None, dest=uid, picture=None):
+            if dest == uid:
+                home[1] = basket()
             keys = menu if keys is None else keys
             if mid and dest == uid and not out:
                 db.execute("DELETE FROM outbox WHERE dest=? AND mid=?", (dest, mid))
@@ -141,8 +147,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 + "\n\nПроверьте количество. Продавец уточнит цену и доставку в чате. Оплаты сейчас нет.",
                 rows
                 + [
-                    [("Отправить заявку", f"buy {event}")],
-                    [("Очистить", "clear?"), ("Каталог", "Каталог")],
+                    [("Отправить заявку · " + rub(sum(CAT[k][1]*q for k,q in items)), f"buy {event}")],
+                    [("Ещё товары", "Каталог"), ("Очистить корзину", "clear?")],
                 ],
             )
 
@@ -155,30 +161,60 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
         }
         if op == "/pair":
             return []
-        def product(k):
+        def product(k, scope=""):
             _, desc, slug = INFO[k]
             ids = list(CAT)
+            if scope and len(scope)<=len(CAT) and k in scope and all(i in CAT for i in scope):
+                ids = list(dict.fromkeys(scope))
+            suffix = " " + "".join(ids) if ids != list(CAT) else ""
             idx = ids.index(k)
             previous, following = ids[idx-1], ids[(idx+1) % len(ids)]
-            say(
-                f"{CAT[k][0]}\n\n{desc}\n\nОколо {rub(CAT[k][1])}   ·   {idx+1} из {len(ids)}",
-                [
-                    [("В корзину  ·  " + rub(CAT[k][1]), "+ " + k)],
-                    [("‹ Предыдущий", "item "+previous), ("Следующий ›", "item "+following)],
-                    [("♥ Убрать" if k in saved else "♡ Сохранить", "heart "+k),
-                     ("На сайте ↗", "https://marykay.ru/product/"+slug)],
-                    [("Каталог", "Каталог"), ("Корзина", "/cart"), ("Меню", "/start")],
-                ], picture=k,
-            )
+            size = {"1":"85 г", "2":"50 мл", "4":"110 мл", "5":"30 мл"}.get(k)
+            marker = (f"  ·  {size}" if size else "")
+            rows = [[("В корзину · " + rub(CAT[k][1]), "+ " + k)]]
+            if len(ids)>1:
+                rows.append([("‹ Предыдущий", "item "+previous+suffix),
+                             ("Следующий ›", "item "+following+suffix)])
+            rows += [
+                [("♥ Убрать" if k in saved else "♡ В избранное", "heart "+k+suffix),
+                 ("О товаре ↗", "https://marykay.ru/product/"+slug)],
+                [("Каталог","Каталог"),basket()],
+                [("Главная","/start")],
+            ]
+            if suffix and len(ids)>1:
+                rows[-1].insert(0,("‹ К подборке","picks "+"".join(ids)))
+            count = f"   ·   {idx+1} из {len(ids)}" if len(ids)>1 else ""
+            say(f"{CAT[k][0]}{marker}\n\n{desc}\n\nОколо {rub(CAT[k][1])}{count}", rows, picture=k)
+
+        def selection(ids,title):
+            ids = list(dict.fromkeys(k for k in ids if k in CAT))
+            if len(ids)==1:
+                return product(ids[0], ids[0])
+            if not ids:
+                return say("Эта подборка устарела. Откройте каталог ещё раз.")
+            items = [[(SHORT[k]+" · "+rub(CAT[k][1]), "item "+k+" "+"".join(ids))] for k in ids]
+            say(title+"\n\nНажмите на товар, чтобы посмотреть фото. Цены для ориентира.",
+                items + [home,[("‹ Подобрать ещё","guide"),("Главная","/start")]], picture="home")
 
         if msg == "/start":
             say(
-                "Здравствуйте! Я mary bot 🌸\n\nПомогу выбрать косметику Mary Kay. Напишите, что ищете, например «крем для рук» или «подарок до 2 500 ₽».\n\nЭто независимая витрина. Цену и наличие уточнит продавец.",
-                [[("Смотреть каталог", "Каталог")],
-                 [("🎁 До 2 500 ₽", "до 2500"), ("Как заказать?", "/help")],
-                 [("♡ Избранное", "fav"), ("🛍 Корзина", "/cart")],
-                 [("Мои заявки","Мои заявки")]] + menu[2:], picture="home",
+                "Здравствуйте! Что подбираете?\n\nМожно написать своими словами, например «крем для рук» или «подарок до 2 500 ₽».\n\nmary bot · независимая подборка Mary Kay. Цены и наличие уточнит продавец.",
+                [[("Подобрать средство","guide")],
+                 [("Каталог · "+str(len(CAT)), "Каталог"), ("🎁 До 2 500 ₽", "до 2500")],
+                 [("♡ Избранное", "fav"), basket()],
+                 [("Мои заявки","Мои заявки"),("Как заказать?", "/help")]] + menu[3:], picture="home",
             )
+        elif msg in ("guide","подобрать средство","помоги выбрать"):
+            say("Что вам нужно?\n\nВыберите задачу или напишите свой бюджет.",
+                [[("Смягчить руки","item 1 1"),("Снять макияж","item 4 4")],
+                 [("Уход за сухой кожей лица","item 3 3")],
+                 [("Сравнить сыворотки","compare"),("Выбрать аромат","item 2 2")],
+                 [("Подарок до 2 500 ₽","до 2500")],
+                 [("Главная","/start"),basket()]],picture="home")
+        elif msg == "compare":
+            selection("65","Какую сыворотку выбрать?\n\nMatrix+ подойдёт, если важнее уход за мимическими морщинами. TimeWise Plus+ ориентирована на контур лица.")
+        elif op == "picks":
+            selection(key, "Ваша подборка")
         elif msg == "/help":
             say(
                 "Как заказать\n\n1. Выберите товар и нажмите «В корзину».\n2. Проверьте количество и сумму.\n3. Нажмите «Отправить заявку».\n\nОтвет продавца придёт сюда. Статус можно посмотреть в разделе «Мои заявки». Бот не принимает оплату."
@@ -194,10 +230,15 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                       and (op != "group" or INFO[k][0] == key)]
             rows = [[(SHORT[k]+" · "+rub(CAT[k][1]), "item "+k)] for k in subset]
             title = "♡ Избранное" if msg == "fav" else "Каталог Mary Kay"
-            note = "Откройте товар, чтобы посмотреть фото. Цены ориентировочные." if rows else "Здесь появятся товары, которые вы сохраните кнопкой «♡ Сохранить»."
+            note = "В боте только часть ассортимента. Откройте товар, чтобы посмотреть фото и примерную цену." if rows else "Здесь появятся товары, которые вы сохраните кнопкой «♡ В избранное»."
             if msg == "fav" or op == "group":
                 rows.append([("Все товары", "Каталог")])
-            say(title+"\n\n"+note, rows + [[("‹ Меню", "/start"), ("🛍 Корзина", "/cart")]], picture="home")
+            if msg == "fav" and subset:
+                for row in rows[:len(subset)]:
+                    t,v = row[0]
+                    row[0] = (t,v+" "+"".join(subset))
+            rows += [[("Весь каталог Mary Kay ↗",URL)],[("Главная", "/start"),basket()]]
+            say(title+"\n\n"+note, rows, picture="home")
         elif op in ("item", "heart") and key in CAT:
             k = key
             if op == "heart":
@@ -207,7 +248,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 else:
                     db.execute("INSERT INTO favorites VALUES(?,?)", (uid, k))
                     saved.add(k)
-            product(k)
+            product(k, parts[2] if len(parts)>2 else "")
         elif op in ("+", "-") and key in CAT:
             current = db.execute(
                 "SELECT qty FROM cart WHERE uid=? AND sku=?", (uid, key)
@@ -392,10 +433,10 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
         else:
             body, rows = answer(msg, CAT, SHORT, rub, menu)
             matches = [v.split()[1] for row in rows for _,v in row if v.startswith("item ")]
-            if len(matches)==1:
-                product(matches[0])
-            elif matches:
-                say(body, rows[:-len(menu)] + [home, [("‹ Меню","/start")]], picture="home")
+            if matches:
+                selection(matches,"Ваша подборка")
+            elif "ничего не нашлось" in body:
+                say(body, [[("Весь каталог Mary Kay ↗",URL)],home,[("Подобрать средство","guide")]])
             else:
                 say(body, rows)
     return out
@@ -434,6 +475,15 @@ def deliver(db, call=api):
             ]
             for row in json.loads(keys)
         ]
+        for row in keyboard:
+            for btn in row:
+                action = btn.get("callback_data","")
+                if action.startswith("buy "):
+                    btn["style"] = "success"
+                elif action.startswith("clear "):
+                    btn["style"] = "danger"
+                elif action == "guide" or (action.startswith("+ ") and btn["text"] != "+"):
+                    btn["style"] = "primary"
         args = dict(chat_id=dest, text=body, reply_markup={"inline_keyboard": keyboard})
         delay = min(120, 2**tries)
         try:

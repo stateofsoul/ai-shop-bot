@@ -57,7 +57,7 @@ def test_old_db(db):
 def test_nav(db):
     start=handle(db,7,"/start",99,1)[0]
     assert "/queue" not in str(start)
-    assert len(handle(db,7,"Каталог",99,2)[0][2])==7
+    assert len(handle(db,7,"Каталог",99,2)[0][2])==8
     assert handle(db,7,"item 6",99,3)[0][2][1][1][1]=="item 1"
     assert handle(db,7,"item 1",99,4)[0][2][1][0][1]=="item 6"
     assert "item 4" in str(handle(db,7,"подарок до 2500",99,5))
@@ -83,3 +83,40 @@ def test_container_assets():
     for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","images/","images/*.jpg"]:
         assert "!"+path in rules
         assert list(root.glob(path))
+
+
+def test_budget_navigation(db):
+    result=handle(db,7,"до 2500",99,1)[0]
+    cmd=result[2][0][0][1]
+    for event,k in enumerate("1431",2):
+        card=handle(db,7,cmd,99,event)[0]
+        assert CAT[k][0] in card[1]
+        cmd=card[2][1][1][1]
+    assert "item 2 " not in str(handle(db,7,"picks 143",99,9))
+
+
+def test_guide(db):
+    assert "guide" in str(handle(db,7,"/start",99,1))
+    assert "Снять макияж" in str(handle(db,7,"guide",99,2))
+    assert "Matrix+" in str(handle(db,7,"compare",99,3))
+    assert "Весь каталог" in str(handle(db,7,"хочу купить тушь",99,4))
+    assert "110 мл" in str(handle(db,7,"смыть водостойкую тушь",99,5))
+    assert "50 мл" in str(handle(db,7,"Белара",99,6))
+    assert "Весь каталог" in str(handle(db,7,"помада",99,7))
+
+
+def test_navigation_count(db):
+    handle(db,7,"+ 2",99,1)
+    assert "Корзина · 1" in str(handle(db,7,"/start",99,2))
+    assert "Корзина · 1" not in str(handle(db,8,"/start",99,3))
+    assert "Корзина · 1" not in str(handle(db,7,"- 2",99,4))
+
+
+def test_highlight(db):
+    calls=[]
+    handle(db,7,"item 1",99,1)
+    handle(db,7,"+ 1",99,2)
+    deliver(db, lambda method,**kw:calls.append(kw["reply_markup"]["inline_keyboard"]))
+    assert calls[0][0][0]["style"]=="primary"
+    assert calls[1][1][0]["style"]=="success"
+    assert all(len(val.get("callback_data","").encode())<=64 for keys in calls for row in keys for val in row)

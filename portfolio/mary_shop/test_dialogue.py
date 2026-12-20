@@ -61,7 +61,7 @@ def test_message(db, question, fragment):
 
 def test_budget_buttons(db):
     keys = handle(db, 7, "до 2500 рублей", 99, 1)[0][2]
-    assert [v for row in keys for t, v in row if v.startswith("item ")] == [
+    assert [" ".join(v.split()[:2]) for row in keys for t, v in row if v.startswith("item ")] == [
         "item 1",
         "item 4",
         "item 3",
