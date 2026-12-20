@@ -74,3 +74,12 @@ def test_cache_refresh(db):
     handle(db,7,"/start",99,1)
     deliver(db,call)
     assert db.execute("select fid from photo_cache").fetchone()==("current",)
+
+
+def test_container_assets():
+    from pathlib import Path
+    root = Path(__file__).parent
+    rules = (root / ".dockerignore").read_text().splitlines()
+    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","images/","images/*.jpg"]:
+        assert "!"+path in rules
+        assert list(root.glob(path))

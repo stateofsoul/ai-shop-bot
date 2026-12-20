@@ -4,3 +4,7 @@
 !dialogue.py
 !Dockerfile
 !cloud.py
+
+!photos.py
+!images/
+!images/*.jpg
