@@ -63,17 +63,47 @@ def regions():
     a[13]=(132,441,204,514)
     return areas+[a[i] for i in (0,1,4,5,2,3,8,9,10,11,13,14,15)]
 
+def artwork():
+    # PDF image and form names, in the order of collection.json.
+    def seq(n):
+        return [str(i) for i in range(n)]
+    return {
+        40: ["F0"]*2+["F1 0"]*2+["F2"]*2+["F3"],
+        41: seq(6)+seq(12)[7:],
+        42: ["0","F0"]+seq(8)[1:]+seq(13)[9:],
+        43: seq(5)+["5 6","7","8","9 10 11 12","13 14"]+seq(20)[15:],
+        44: seq(11), 45:seq(11),
+        46: ["F0 0 1","F1 2 3","F2 4 5"]+seq(12)[6:]+["F3","F4","12"],
+        47: ["0"]+seq(6)+["6 7 8"]+seq(13)[9:],
+        48: seq(3)+[f"F{i} {i+3}" for i in range(6)]+seq(16)[9:],
+        49: [f"{i} {i+1}" for i in range(0,16,2)]+seq(20)[16:],
+        50: seq(10)[5:]+["4","3","1","0","2","10 11","12 13"]+[f"F{i} {i+14}" for i in range(4)],
+        51: ["0","1","4","5","2","3"]+seq(13)[6:],
+    }
+
+
 def render(source):
     import fitz
+    import re
     data=json.loads(Path("collection.json").read_text(encoding="utf8"))
     with fitz.open(source) as doc:
-        for page in range(40,52):
+        for page,objects in artwork().items():
+            sheet=doc[page-1]
+            # Extract the selected product layer only. Preserve PDF transforms and masks.
+            stream=re.sub(rb"\bBT\b.*?\bET\b",b"",sheet.read_contents(),flags=re.S)
+            stream=re.sub(rb"(?<!\S)(?:f|F|S|s|B|b)\*?(?!\S)",b"n",stream)
+            xref=sheet.get_contents()[0]
+            assert len(sheet.get_contents())==1
+            targets=[(k,r) for (k,d),r in zip(data.items(),regions(),strict=True) if d["p"]==page]
             with ZipFile(f"images/catalog{page}.zip","w") as archive:
-                for (sku,item),rect in zip(data.items(),regions(),strict=True):
-                    if item["p"]!=page:
-                        continue
-                    pix=doc[page-1].get_pixmap(matrix=fitz.Matrix(4,4),clip=fitz.Rect(rect))
-                    archive.writestr(sku+".jpg",pix.tobytes("jpg",jpg_quality=91))
+                for (sku,rect),names in zip(targets,objects,strict=True):
+                    keep={("Fm"+i[1:] if i.startswith("F") else "Im"+i).encode() for i in names.split()}
+                    selected=re.sub(rb"/(Im[0-9]+|Fm[0-9]+)\s+Do",lambda m:m[0] if m[1] in keep else b"",stream)
+                    doc.update_stream(xref,selected)
+                    sheet=doc.reload_page(sheet)
+                    box=fitz.Rect(rect)+(-10,-10,10,10)
+                    pix=sheet.get_pixmap(matrix=fitz.Matrix(4,4),clip=box)
+                    archive.writestr(sku+".jpg",pix.tobytes("jpg",jpg_quality=95))
 
 if __name__=="__main__":
     import sys

@@ -171,18 +171,20 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             db.execute(
                 "INSERT OR REPLACE INTO review(uid,receipt,nonce,action) VALUES(?,?,?,?)", (uid, body, event, "buy")
             )
+            lines, total_line = body.rsplit("\n\n",1)
+            numbered = "\n\n".join(f"{i}. {item}" for i,item in enumerate(lines.split("\n\n"),1))
             rows = [
                 [
                     ("−", "- " + k),
-                    ({"1":"Крем","2":"Belara","3":"Маска","4":"Демакияж","5":"TimeWise","6":"Matrix+"}.get(k,SHORT[k][:17]) + " · " + str(q), "item " + k),
+                    (f"{index}. {SHORT[k][:12].rstrip()}{'…' if len(SHORT[k])>12 else ''} × {q}", "item " + k),
                     ("+", "+ " + k),
                 ]
-                for k, q in items
+                for index,(k,q) in enumerate(items,1)
             ]
             say(
                 note
                 + "🛒 Корзина\n\n"
-                + body
+                + numbered + "\n\n" + total_line
                 + "\n\nПроверьте количество. Продавец уточнит цену и доставку в чате. Оплаты сейчас нет.",
                 rows
                 + [
@@ -241,12 +243,20 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 return "Ваша подборка",list(dict.fromkeys(scope))
             return "", []
 
+        def budget_source(title):
+            original = title.partition(" · до ")[0]
+            if original in GROUPS or original.startswith("Тип кожи") or original=="Ваша подборка":
+                prior = db.execute("SELECT id FROM views WHERE uid=? AND title=? ORDER BY id DESC LIMIT 1",(uid,original)).fetchone()
+                if prior:
+                    return "v"+str(prior[0])
+            return "all"
+
         def product(k, scope=""):
             d = DATA[k]
             if op not in ("save","unsave","heart"):
                 db.execute("INSERT OR REPLACE INTO recent(uid,sku) VALUES(?,?)",(uid,k))
                 db.execute("DELETE FROM recent WHERE uid=? AND id NOT IN (SELECT id FROM recent WHERE uid=? ORDER BY id DESC LIMIT 12)",(uid,uid))
-            _, ids = view(scope)
+            title, ids = view(scope)
             if k not in ids:
                 scope = ""
                 ids = list(INFO) if k in INFO else [k]
@@ -272,11 +282,13 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 links.append(("О товаре ↗","https://marykay.ru/product/"+slug))
             rows.append(links)
             if flow.companions(k, DATA, special):
-                rows.append([("С чем сочетать", "pairing "+k)])
+                rows.append([("С чем сочетать", "pairing "+k+suffix)])
             rows += [[(f"Фото в каталоге · стр. {d['p']} ↗",BOOK+"#page="+str(d["p"]))],
                      [("🛍️ Каталог","Каталог"),basket()],[("Главная","/start")]]
             if scope and len(ids)>1:
                 rows[-1].insert(0,("‹ К подборке",f"browse {scope} {idx//PAGE}"))
+            if len(ids)==1 and " · до " in title:
+                rows.insert(-2,[("Изменить сумму","budget "+budget_source(title))])
             name = d["n"]
             if k in INFO:
                 name = CAT[k][0]+" · "+d["n"].rsplit(", ",1)[-1]
@@ -286,6 +298,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 detail += "\n"+("Артикулы " if "/" in d["code"] else "Артикул ")+d["code"].replace("/",", ")
             if len(ids)>1:
                 detail += f"\n{idx+1} из {len(ids)}"
+            if k == "p124":
+                detail += "\nНа фото «Загар» справа."
             if k in {"p0","p1","p2","p3","p4","p5","p80","p81"}:
                 detail += "\nФото общее для нескольких вариантов."
             picture = k
@@ -316,13 +330,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             if " · до " not in title and (title in GROUPS or title.startswith("Тип кожи") or title == "Ваша подборка"):
                 rows.append([("Выбрать цену","budget "+scope)])
             elif " · до " in title:
-                original = title.partition(" · до ")[0]
-                origin = "all"
-                if original in GROUPS or original.startswith("Тип кожи"):
-                    prior = db.execute("SELECT id FROM views WHERE uid=? AND title=? ORDER BY id DESC LIMIT 1",(uid,original)).fetchone()
-                    if prior:
-                        origin = "v"+str(prior[0])
-                rows.append([("Изменить сумму","budget "+origin)])
+                rows.append([("Изменить сумму","budget "+budget_source(title))])
             say(f"{title} · {len(ids)}\nСтраница {page+1} из {pages}\n\nНажмите на название, чтобы открыть карточку. Цены для ориентира.",
                 rows+[home,[PICK,("Главная","/start")]],picture="")
 
@@ -426,9 +434,11 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             else:
                 say("Откройте товар в каталоге, и он появится здесь.",[home])
         elif op=="pairing" and key in DATA:
+            context = parts[2] if len(parts)==3 else ""
+            suffix = " "+context if key in view(context)[1] else ""
             ids = flow.companions(key,DATA,special)
             say("Можно добавить к покупке\n\n"+CAT[key][0]+"\n\nВыберите товар, чтобы узнать о нём подробнее.",
-                [[(SHORT[k]+" · "+rub(CAT[k][1]),"item "+k)] for k in ids]+[[("‹ К товару","item "+key),basket()]],picture="")
+                [[(SHORT[k]+" · "+rub(CAT[k][1]),"item "+k)] for k in ids]+[[("‹ К товару","item "+key+suffix),basket()]],picture="")
         elif op=="repeat":
             previous = db.execute("SELECT id,receipt FROM orders WHERE uid=? AND id=?",(uid,key)).fetchone()
             if not previous:

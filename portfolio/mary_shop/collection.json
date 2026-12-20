@@ -132,7 +132,7 @@
   "g": "Очищение",
   "new": false,
   "note": "",
-  "short": "Очищающая пенка TimeWise Plus+"
+  "short": "Пенка TimeWise Plus+"
  },
  "p13": {
   "p": 41,
@@ -355,7 +355,7 @@
   "g": "Маски",
   "new": false,
   "note": "",
-  "short": "Отшелушивающий скраб для лица"
+  "short": "Скраб для лица"
  },
  "3": {
   "p": 43,
@@ -428,7 +428,7 @@
   "new": false,
   "note": "",
   "slug": "chernaia-listovaia-maska-lumivie_10108662",
-  "short": "Чёрная листовая маска LumiVie"
+  "short": "Чёрная маска LumiVie"
  },
  "p41": {
   "p": 43,
@@ -658,7 +658,7 @@
   "new": false,
   "note": "",
   "slug": "salfetki-s-matiruiushchim-effektom_10041758",
-  "short": "Салфетки с матирующим эффектом"
+  "short": "Матирующие салфетки"
  },
  "p63": {
   "p": 45,
@@ -784,7 +784,7 @@
   "new": false,
   "note": "",
   "slug": "prozrachnaia-rassypchataia-pudra-mary-kay_10200559",
-  "short": "Прозрачная рассыпчатая пудра"
+  "short": "Прозрачная пудра"
  },
  "p75": {
   "p": 46,
@@ -815,7 +815,7 @@
   "g": "Тон лица",
   "new": true,
   "note": "",
-  "short": "Двойные румяна «Розовое сияние»"
+  "short": "Румяна «Розовое сияние»"
  },
  "p78": {
   "p": 46,
@@ -825,7 +825,7 @@
   "g": "Тон лица",
   "new": true,
   "note": "",
-  "short": "Пудра At Play"
+  "short": "Пудра для лица At Play"
  },
  "p79": {
   "p": 46,
@@ -1231,7 +1231,7 @@
   "g": "Губы",
   "new": false,
   "note": "",
-  "short": "Увлажняющая · Обольстительный розовый"
+  "short": "Обольстительный розовый"
  },
  "p118": {
   "p": 49,
@@ -1549,7 +1549,7 @@
   "price": 5200,
   "code": "10124843",
   "g": "Ароматы",
-  "new": false,
+  "new": true,
   "note": "",
   "short": "Upscale Black"
  }

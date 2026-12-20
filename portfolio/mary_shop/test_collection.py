@@ -66,7 +66,7 @@ def test_pages(send,cmd):
             title,rows=send(buttons["Дальше ›"])
     assert len(set(found))==len(found)
     if cmd=="/new":
-        assert len(found)==14 and all(bot.DATA[k]["new"] for k in found[:-2])
+        assert len(found)==15 and all(bot.DATA[k]["new"] for k in found[:-2])
         assert set(found[-2:])=={"p124","p145"}
     elif cmd=="/soon":
         assert set(found)=={"p124","p145"}
