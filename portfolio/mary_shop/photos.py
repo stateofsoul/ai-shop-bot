@@ -5,13 +5,25 @@ import secrets
 from functools import lru_cache
 from pathlib import Path
 from urllib.error import HTTPError
+from zipfile import ZipFile, BadZipFile
+
+IMAGES = Path(__file__).with_name("images")
+PRODUCTS = {}
+for path in IMAGES.glob("catalog*.zip"):
+    with ZipFile(path) as archive:
+        for filename in archive.namelist():
+            PRODUCTS[filename.removesuffix(".jpg")] = path
 
 
 @lru_cache(maxsize=12)
 def asset(name):
     if not name.isalnum():
         raise ValueError("Invalid asset")
-    data = (Path(__file__).with_name("images") / (name + ".jpg")).read_bytes()
+    if name in PRODUCTS:
+        with ZipFile(PRODUCTS[name]) as archive:
+            data = archive.read(name + ".jpg")
+    else:
+        data = (IMAGES / (name + ".jpg")).read_bytes()
     return data, hashlib.sha256(data).hexdigest()
 
 
@@ -37,7 +49,7 @@ def present(db, call, args, mid, picture):
         return False
     try:
         data, digest = asset(picture)
-    except (OSError, ValueError):
+    except (OSError, ValueError, BadZipFile, KeyError):
         return False
     row = db.execute("SELECT fid FROM photo_cache WHERE hash=?", (digest,)).fetchone()
     for cached in ([row[0], None] if row else [None]):

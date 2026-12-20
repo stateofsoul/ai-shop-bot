@@ -25,7 +25,8 @@ def test_welcome(tap,cmd):
     body,menu=tap(cmd)
     assert "Юлии" in body and len(menu)==5
     assert "Акции" not in menu and menu["Подобрать уход с Юлией"]=="guide"
-    catalog=tap(menu["Каталог"])[1]
+    assert menu["❤️ Избранное"]=="fav" and menu["🛒 Корзина"]=="/cart"
+    catalog=tap(menu["🛍️ Каталог"])[1]
     assert catalog["Подарочный сертификат"]=="/certificate"
     assert catalog["По типу кожи"]=="skin"
     assert "Недавно смотрели" not in catalog
@@ -109,3 +110,34 @@ def test_recent_limit(tap):
         tap("item "+k)
     assert tap.db.execute("select count(*) from recent").fetchone()==(12,)
     assert tap.db.execute("select sku from recent order by id desc limit 1").fetchone()==(list(bot.CAT)[14],)
+
+
+@pytest.mark.parametrize("role,uid,target",[("ask",7,99),("reply",99,7)])
+@pytest.mark.parametrize("outcome",["send","cancel","timeout","navigation","spoof"])
+def test_guided_order_chat(tap,role,uid,target,outcome):
+    db=tap.db
+    db.execute("INSERT INTO orders(uid,receipt) VALUES(7,'test')")
+    def submit(msg,n,mid=None,who=uid):
+        return bot.handle(db,who,msg,99,n,mid)
+    prompt=submit(role+" 1",30,20)
+    assert len(prompt)==1 and "обычным текстом" in prompt[0][1]
+    assert "карты" in submit("1111 2222 3333 4444",31)[0][1]
+    preview=submit("Можно завтра?",33)
+    assert len(preview)==1 and preview[0][0]==uid
+    confirm,cancel=preview[0][2][0]
+    if outcome=="cancel":
+        submit(cancel[1],34,21)
+    elif outcome=="navigation":
+        submit("/start",34)
+    elif outcome=="timeout":
+        db.execute("UPDATE draft SET expires=0")
+    elif outcome=="spoof":
+        assert len(submit(confirm[1],34,21,8))==1
+        assert len(submit(confirm[1],35))==1
+        return
+    result=submit(confirm[1],36,21)
+    if outcome=="send":
+        assert result[1][0]==target and "Можно завтра?" in result[1][1]
+    else:
+        assert len(result)==1
+    assert len(submit(confirm[1],37,21))==1

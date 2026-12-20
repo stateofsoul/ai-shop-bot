@@ -80,7 +80,7 @@ def test_container_assets():
     from pathlib import Path
     root = Path(__file__).parent
     rules = (root / ".dockerignore").read_text().splitlines()
-    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","collection.json","shopflow.py","book_pages.py","images/","images/*.jpg"]:
+    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","collection.json","shopflow.py","images/*.zip","images/","images/*.jpg"]:
         assert "!"+path in rules
         assert list(root.glob(path))
 
@@ -120,3 +120,19 @@ def test_highlight(db):
     assert calls[0][0][0]["style"]=="primary"
     assert calls[1][1][0]["style"]=="success"
     assert all(len(val.get("callback_data","").encode())<=64 for keys in calls for row in keys for val in row)
+
+
+from .bot import DATA
+
+
+@pytest.mark.parametrize("sku", list(DATA))
+def test_official_photo(db, sku):
+    from .photos import PRODUCTS
+    assert PRODUCTS[sku].name == f"catalog{DATA[sku]['p']}.zip"
+    jpg, _ = asset(sku)
+    assert jpg.startswith(b"\xff\xd8") and jpg.endswith(b"\xff\xd9")
+    log = []
+    handle(db,7,"item "+sku,99,1)
+    deliver(db,lambda method, **kw: log.append((method,kw)))
+    assert log[0][0]=="sendPhoto" and log[0][1]["_jpg"]==jpg
+    assert DATA[sku]["code"].split("/")[0] in log[0][1]["caption"]

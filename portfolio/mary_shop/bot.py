@@ -4,11 +4,11 @@ import json, os, sqlite3, sys, time, re
 
 if __package__:
     from . import shopflow as flow
-    from .photos import encode, present
+    from .photos import encode, present, PRODUCTS
     from .dialogue import command, answer, normalize
 else:
     import shopflow as flow
-    from photos import encode, present
+    from photos import encode, present, PRODUCTS
     from dialogue import command, answer, normalize
 from pathlib import Path
 from urllib.parse import quote
@@ -68,7 +68,7 @@ MSK = timezone(timedelta(hours=3))
 DATA = json.loads(Path(__file__).with_name("collection.json").read_text(encoding="utf8"))
 GROUPS = list(dict.fromkeys(d["g"] for d in DATA.values()))
 PAGE = 6
-FAV = "♡ Избранное"
+FAV = "❤️ Избранное"
 NAMES = {}
 for sku, entry in DATA.items():
     CAT[sku] = [CAT[sku][0] if sku in CAT else entry["n"], entry["price"]]
@@ -96,6 +96,7 @@ def init(db):
  status TEXT DEFAULT 'Новая', created TEXT DEFAULT CURRENT_TIMESTAMP);
  CREATE TABLE IF NOT EXISTS recent(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,sku TEXT,UNIQUE(uid,sku));
  CREATE TABLE IF NOT EXISTS order_lines(oid INTEGER,sku TEXT,qty INTEGER,PRIMARY KEY(oid,sku));
+ CREATE TEMP TABLE IF NOT EXISTS draft(uid INTEGER PRIMARY KEY,kind TEXT,oid INTEGER,nonce INTEGER,expires REAL,body TEXT);
  CREATE TABLE IF NOT EXISTS processed(id INTEGER PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS favorites(uid,sku,PRIMARY KEY(uid,sku));
  CREATE TABLE IF NOT EXISTS review(uid PRIMARY KEY,receipt,nonce,action TEXT);
@@ -124,10 +125,10 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
         )
         def basket():
             n = db.execute("SELECT coalesce(sum(qty),0) FROM cart WHERE uid=?", (uid,)).fetchone()[0]
-            return ("🛍 Корзина" + (f" · {n}" if n else ""), "/cart")
+            return ("🛒 Корзина" + (f" · {n}" if n else ""), "/cart")
 
-        home = [("Каталог", "Каталог"), basket()]
-        menu = [home, [("♡ Избранное", "fav"), ("Мои заявки", "Мои заявки")], [("Главная", "/start")]]
+        home = [("🛍️ Каталог", "Каталог"), basket()]
+        menu = [home, [(FAV, "fav"), ("Мои заявки", "Мои заявки")], [("Главная", "/start")]]
         if uid == admin:
             menu.append([("Заявки покупателей", "/queue")])
 
@@ -180,7 +181,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             ]
             say(
                 note
-                + "🛍 Корзина\n\n"
+                + "🛒 Корзина\n\n"
                 + body
                 + "\n\nПроверьте количество. Продавец уточнит цену и доставку в чате. Оплаты сейчас нет.",
                 rows
@@ -191,7 +192,28 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 ],
             )
 
-        msg = command(msg.strip())
+        # A question goes to its recipient only after a separate confirmation.
+        now = time.time()
+        db.execute("DELETE FROM draft WHERE expires<=?",(now,))
+        pending = db.execute("SELECT kind,oid,nonce,body FROM draft WHERE uid=?",(uid,)).fetchone()
+        msg = msg.strip()
+        if msg.startswith("confirm_note "):
+            if not mid or not pending or not pending[3] or msg != f"confirm_note {pending[2]}":
+                say("Черновик уже закрыт. Откройте заявку и нажмите «Написать» ещё раз.")
+                return out
+            msg = f"/{pending[0]} {pending[1]} {pending[3]}"
+        elif pending and not mid and msg and not msg.startswith("/") and command(msg) == msg:
+            kind,oid,nonce,body=pending
+            if len(msg)>1500 or re.search(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)",msg):
+                say("Напишите до 1 500 символов без номера карты.",[[("Отмена",f"order {oid}")]])
+                return out
+            db.execute("UPDATE draft SET body=?,nonce=?,expires=? WHERE uid=?", (msg,event,now+600,uid))
+            who = "продавцу" if kind=="ask" else "покупателю"
+            say(f"Отправить {who} по заявке №{oid}?\n\n{msg}",
+                [[("Отправить",f"confirm_note {event}"),("Отмена",f"order {oid}")]])
+            return out
+        db.execute("DELETE FROM draft WHERE uid=?",(uid,))
+        msg = command(msg)
         parts = msg.split()
         op = parts[0] if parts else ""
         key = parts[1] if len(parts) > 1 else ""
@@ -206,12 +228,12 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             return [k for k in DATA if k in saved]
 
         def empty_favorites():
-            say("Здесь появятся товары, которые вы сохраните кнопкой «♡ В избранное».")
+            say("Здесь появятся товары, которые вы сохраните кнопкой «❤️ В избранное».",[[("Открыть каталог","Каталог")],[("Главная","/start")]])
 
         def view(scope):
             if scope.startswith("v") and re.fullmatch(r"v[0-9]{1,18}",scope):
                 record = db.execute("SELECT title,ids FROM views WHERE uid=? AND id=?", (uid,scope[1:])).fetchone()
-                if record and record[0] == FAV:
+                if record and record[0] in (FAV, "\u2661 Избранное"):
                     return FAV, favorites()
                 if record:
                     return record[0], [k for k in record[1].split() if k in CAT]
@@ -243,7 +265,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             if len(ids)>1:
                 rows.append([("‹ Предыдущий","item "+ids[idx-1]+suffix),
                              ("Следующий ›","item "+ids[(idx+1)%len(ids)]+suffix)])
-            favorite = ("♥ Убрать", "unsave ") if k in saved else ("♡ В избранное", "save ")
+            favorite = ("Убрать из избранного", "unsave ") if k in saved else ("❤️ В избранное", "save ")
             links = [(favorite[0], favorite[1]+k+suffix)]
             slug = INFO[k][2] if k in INFO else d.get("slug")
             if slug:
@@ -252,7 +274,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             if flow.companions(k, DATA, special):
                 rows.append([("С чем сочетать", "pairing "+k)])
             rows += [[(f"Фото в каталоге · стр. {d['p']} ↗",BOOK+"#page="+str(d["p"]))],
-                     [("Каталог","Каталог"),basket()],[("Главная","/start")]]
+                     [("🛍️ Каталог","Каталог"),basket()],[("Главная","/start")]]
             if scope and len(ids)>1:
                 rows[-1].insert(0,("‹ К подборке",f"browse {scope} {idx//PAGE}"))
             name = d["n"]
@@ -264,11 +286,9 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 detail += "\n"+("Артикулы " if "/" in d["code"] else "Артикул ")+d["code"].replace("/",", ")
             if len(ids)>1:
                 detail += f"\n{idx+1} из {len(ids)}"
-            picture = "page"+str(d["p"])
-            if not (Path(__file__).parent/"images"/(picture+".jpg")).is_file():
-                picture = k if k in INFO else ""
-            else:
-                detail += f"\nНа фото страница {d['p']} каталога. Нужный товар указан в заголовке."
+            if k in {"p0","p1","p2","p3","p4","p5","p80","p81"}:
+                detail += "\nФото общее для нескольких вариантов."
+            picture = k
             say("\n\n".join(filter(None,[name,price,desc,detail])),rows,picture=picture)
 
         def selection(ids,title,page=0,scope=""):
@@ -293,8 +313,16 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 rows.append([(SHORT[k]+" · "+label, "item "+k+" "+scope)])
             if pages>1:
                 rows.append([("‹ Назад",f"browse {scope} {(page-1)%pages}"),("Дальше ›",f"browse {scope} {(page+1)%pages}")])
-            if title in GROUPS or title.startswith("Тип кожи") or title == "Ваша подборка":
+            if " · до " not in title and (title in GROUPS or title.startswith("Тип кожи") or title == "Ваша подборка"):
                 rows.append([("Выбрать цену","budget "+scope)])
+            elif " · до " in title:
+                original = title.partition(" · до ")[0]
+                origin = "all"
+                if original in GROUPS or original.startswith("Тип кожи"):
+                    prior = db.execute("SELECT id FROM views WHERE uid=? AND title=? ORDER BY id DESC LIMIT 1",(uid,original)).fetchone()
+                    if prior:
+                        origin = "v"+str(prior[0])
+                rows.append([("Изменить сумму","budget "+origin)])
             say(f"{title} · {len(ids)}\nСтраница {page+1} из {pages}\n\nНажмите на название, чтобы открыть карточку. Цены для ориентира.",
                 rows+[home,[PICK,("Главная","/start")]],picture="")
 
@@ -320,8 +348,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
         elif msg == "/start":
             say(
                 "Здравствуйте! Это mary bot, помощник Юлии.\n\nЗдесь можно выбрать косметику Mary Kay и оставить заявку. Начните с каталога или напишите Юлии, если нужна помощь с уходом.",
-                [[("Каталог", "Каталог"),("✨ Новинки","/new")],
-                 [("♡ Избранное", "fav"), basket()], [PICK]], picture="home",
+                [[("🛍️ Каталог", "Каталог"),("✨ Новинки","/new")],
+                 [(FAV, "fav"), basket()], [PICK]], picture="home",
             )
         elif msg == "guide":
             say(
@@ -346,7 +374,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             say(
                 "Я понимаю текст и нажатия кнопок. Напишите название товара или откройте каталог."
             )
-        elif msg in ("Каталог","/shop"):
+        elif msg in ("Каталог","🛍️ Каталог","/shop"):
             rows = [
                 [("Уход за лицом","face"),("Макияж","makeup")],
                 [("Руки и тело","group Руки и тело"),("Ароматы","group Ароматы")],
@@ -382,7 +410,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                     [options[:2],options[2:],home],picture="")
         elif op=="limit" and len(parts)==3 and parts[2] in map(str,flow.BUDGET):
             cap = int(parts[2])
-            title, ids = ("Каталог",list(DATA)) if key=="all" else view(key)
+            title, ids = ("🛍️ Каталог",list(DATA)) if key=="all" else view(key)
             hits = [k for k in ids if k!=special and not DATA[k].get("soon") and CAT[k][1]<=cap]
             if hits:
                 selection(sorted(hits,key=lambda k:CAT[k][1]),title+" · до "+rub(cap))
@@ -421,8 +449,13 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
         elif op == "group" or msg.casefold() in [g.casefold() for g in GROUPS]:
             group = msg.partition(" ")[2] if op=="group" else msg
             selection([k for k,d in DATA.items() if d["g"].casefold()==group.casefold()],group.capitalize())
-        elif re.fullmatch(r"(?:артикул\s*)?[0-9]{8}",msg,re.I):
-            selection([k for k,d in DATA.items() if msg[-8:] in d["code"].split("/")],"Поиск по артикулу") if any(msg[-8:] in d["code"].split("/") for d in DATA.values()) else say("Такого артикула нет в подборке. Попробуйте название.")
+        elif re.fullmatch(r"(?:артикул\s*)?[0-9]{7,8}",msg,re.I):
+            code = re.search(r"[0-9]+$", msg).group()
+            found = [k for k,d in DATA.items() if code in d["code"].split("/")]
+            if found:
+                selection(found,"Поиск по артикулу")
+            else:
+                say("Такого артикула нет в подборке. Попробуйте название.",[home])
         elif op in ("item", "heart", "save", "unsave") and key in CAT:
             # Old toggle buttons only refresh the card. New buttons express intent.
             scope = parts[2] if len(parts)>2 else ""
@@ -579,14 +612,10 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                 elif op in ("ask", "/ask", "reply", "/reply"):
                     customer = op in ("ask", "/ask")
                     if len(parts) < 3 or not op.startswith("/"):
-                        say(
-                            "Напишите одним сообщением, например\n"
-                            + (
-                                f"/ask {oid} Когда можно забрать заказ?"
-                                if customer
-                                else f"/reply {oid} Уточните удобное время."
-                            )
-                        )
+                        kind = "ask" if customer else "reply"
+                        db.execute("INSERT OR REPLACE INTO draft VALUES(?,?,?,?,?,NULL)",(uid,kind,oid,event,now+600))
+                        say(f"Заявка №{oid}\n\nНапишите сообщение обычным текстом. Перед отправкой я покажу черновик. На это есть 10 минут.",
+                            [[("Отмена", f"order {oid}")]],picture="")
                     else:
                         text = msg.split(maxsplit=2)[2]
                         if re.search(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)", text):
@@ -794,7 +823,7 @@ def main():
         api("setMyDescription",description="Нажмите «Начать» внизу чата. В меню выберите «Каталог» для поиска по типу кожи и цене или «Подобрать уход с Юлией» для консультации. Оплаты в боте нет.")
     except Exception as exc:
         print("Не удалось обновить меню или описание",type(exc).__name__,flush=True)
-    print("Страниц каталога с фото:", len(list(Path(__file__).with_name("images").glob("page*.jpg"))), flush=True)
+    print("Карточек с фото:", len(DATA.keys() & PRODUCTS.keys()), flush=True)
     print("Запущен @" + me["username"], flush=True)
     db = sqlite3.connect(os.getenv("SHOP_DB", "orders.db"))
     init(db)
