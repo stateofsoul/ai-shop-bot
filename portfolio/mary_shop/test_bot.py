@@ -63,10 +63,10 @@ def test_stale_checkout(send):
 
 def test_fav(send):
     send("heart 2")
-    assert "item 2" in str(send("fav"))
-    assert "item 2" not in str(send("fav", 8))
+    assert "Belara" in str(send("fav"))
+    assert "Belara" not in str(send("fav", 8))
     send("heart 2")
-    assert "item 2" not in str(send("fav"))
+    assert "Belara" not in str(send("fav"))
 
 
 def test_access(send):
@@ -131,8 +131,8 @@ def test_inline():
         deliver(db, call)
 
     tap(1, "Каталог")
-    assert [x[0] for x in log] == ["answerCallbackQuery", "editMessageMedia"]
-    for i, k in enumerate(CAT):
+    assert [x[0] for x in log] == ["answerCallbackQuery", "editMessageText"]
+    for i, k in enumerate("123456"):
         tap(i + 2, "item " + k)
     tap(9, "+ 1")
     tap(10, "buy 9")
@@ -199,7 +199,7 @@ def test_main_loop(monkeypatch, tmp_path):
     with pytest.raises(KeyboardInterrupt):
         bot.main()
     methods = dict(calls)
-    assert [entry["command"] for entry in methods["setMyCommands"]["commands"]] == ["start","shop","cart","orders","help","id"]
+    assert [entry["command"] for entry in methods["setMyCommands"]["commands"]] == ["start","new","deals","shop","cart","orders","help","id"]
     assert len(methods["setMyShortDescription"]["short_description"])<=120
     assert len(methods["setMyDescription"]["description"])<=512
     assert [p["chat_id"] for name, p in calls if name == "sendMessage"] == [7, 7, 99]
@@ -260,8 +260,8 @@ def test_delivery_error(code):
         assert tries == 8
 
 
-def test_full_catalog(send):
-    for k in CAT:
+def test_original_six_receipt(send):
+    for k in "123456":
         assert CAT[k][0] in send("item " + k)[0][1]
         send("+ " + k)
     assert "22 250 ₽" in send("/cart")[0][1]

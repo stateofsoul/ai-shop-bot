@@ -14,7 +14,7 @@ def db():
     conn.close()
 
 
-@pytest.mark.parametrize("sku", list(CAT))
+@pytest.mark.parametrize("sku", list("123456"))
 def test_product(db, sku):
     log = []
     def call(method, **params):
@@ -57,11 +57,11 @@ def test_old_db(db):
 def test_nav(db):
     start=handle(db,7,"/start",99,1)[0]
     assert "/queue" not in str(start)
-    assert len(handle(db,7,"Каталог",99,2)[0][2])==8
+    assert len(handle(db,7,"Каталог",99,2)[0][2])==10
     assert handle(db,7,"item 6",99,3)[0][2][1][1][1]=="item 1"
     assert handle(db,7,"item 1",99,4)[0][2][1][0][1]=="item 6"
-    assert "item 4" in str(handle(db,7,"подарок до 2500",99,5))
-    assert "item 2" not in str(handle(db,7,"подарок до 2500",99,6))
+    assert "item p105" in str(handle(db,7,"подарок до 2500",99,5))
+    assert "item 2 " not in str(handle(db,7,"подарок до 2500",99,6))
 
 
 def test_cache_refresh(db):
@@ -80,13 +80,13 @@ def test_container_assets():
     from pathlib import Path
     root = Path(__file__).parent
     rules = (root / ".dockerignore").read_text().splitlines()
-    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","images/","images/*.jpg"]:
+    for path in ["bot.py","cloud.py","photos.py","dialogue.py","catalog.json","collection.json","images/","images/*.jpg"]:
         assert "!"+path in rules
         assert list(root.glob(path))
 
 
 def test_budget_navigation(db):
-    result=handle(db,7,"до 2500",99,1)[0]
+    result=handle(db,7,"picks 143",99,1)[0]
     cmd=result[2][0][0][1]
     for event,k in enumerate("1431",2):
         card=handle(db,7,cmd,99,event)[0]
@@ -99,10 +99,10 @@ def test_guide(db):
     assert "guide" in str(handle(db,7,"/start",99,1))
     assert "Снять макияж" in str(handle(db,7,"guide",99,2))
     assert "Matrix+" in str(handle(db,7,"compare",99,3))
-    assert "Весь каталог" in str(handle(db,7,"хочу купить тушь",99,4))
+    assert "Тушь" in str(handle(db,7,"хочу купить тушь",99,4))
     assert "110 мл" in str(handle(db,7,"смыть водостойкую тушь",99,5))
     assert "50 мл" in str(handle(db,7,"Белара",99,6))
-    assert "Весь каталог" in str(handle(db,7,"помада",99,7))
+    assert "Ваша подборка" in str(handle(db,7,"помада",99,7))
 
 
 def test_navigation_count(db):

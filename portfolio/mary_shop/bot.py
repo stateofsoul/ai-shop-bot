@@ -52,6 +52,25 @@ INFO = {
 }
 
 
+from datetime import datetime, timezone, timedelta
+
+BOOK = "https://r1g1z1.p20s3.linx.ru/25_S3_23758514%3Amk-main/PDF/LookBookDecember2026.pdf"
+PROMO = "https://marykay.ru/novogodnii-kompliment-ot-mary-kay"
+MSK = timezone(timedelta(hours=3))
+DATA = json.loads(Path(__file__).with_name("collection.json").read_text(encoding="utf8"))
+GROUPS = list(dict.fromkeys(d["g"] for d in DATA.values()))
+PAGE = 6
+for sku, entry in DATA.items():
+    CAT[sku] = [CAT[sku][0] if sku in CAT else entry["n"], entry["price"]]
+    SHORT.setdefault(sku, entry["short"])
+
+
+def offer(now=None):
+    local = (now or datetime.now(MSK)).astimezone(MSK)
+    if datetime(2026,12,1,10,tzinfo=MSK) <= local < datetime(2026,12,31,tzinfo=MSK):
+        return "p85" if local.day < 16 else "p84"
+
+
 def rub(n):
     return f"{n:,}".replace(",", " ") + " ₽"
 
@@ -59,6 +78,7 @@ def rub(n):
 def init(db):
     db.executescript("""
  CREATE TABLE IF NOT EXISTS photo_cache(hash TEXT PRIMARY KEY,fid TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS views(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, title TEXT, ids TEXT, UNIQUE(uid,title,ids));
  CREATE TABLE IF NOT EXISTS cart(uid INTEGER, sku TEXT, qty INTEGER, PRIMARY KEY(uid,sku));
  CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, receipt TEXT,
  status TEXT DEFAULT 'Новая', created TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -108,8 +128,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                     dest,
                     body,
                     json.dumps(keys),
-                    mid if dest == uid and len(out) == 1 else None,
-                    picture or ("home" if was_photo and dest == uid and len(out)==1 else None),
+                    mid if dest == uid and len(out) == 1 and (picture != "" or not was_photo) else None,
+                    picture or ("home" if picture is None and was_photo and dest == uid and len(out)==1 else None),
                 ),
             )
 
@@ -135,7 +155,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             rows = [
                 [
                     ("−", "- " + k),
-                    ({"1":"Крем","2":"Belara","3":"Маска","4":"Демакияж","5":"TimeWise","6":"Matrix+"}[k] + " · " + str(q), "item " + k),
+                    ({"1":"Крем","2":"Belara","3":"Маска","4":"Демакияж","5":"TimeWise","6":"Matrix+"}.get(k,SHORT[k][:17]) + " · " + str(q), "item " + k),
                     ("+", "+ " + k),
                 ]
                 for k, q in items
@@ -161,46 +181,99 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
         }
         if op == "/pair":
             return []
+        special = offer()
+
+        def view(scope):
+            if scope.startswith("v") and re.fullmatch(r"v[0-9]{1,18}",scope):
+                record = db.execute("SELECT title,ids FROM views WHERE uid=? AND id=?", (uid,scope[1:])).fetchone()
+                if record:
+                    return record[0], [k for k in record[1].split() if k in CAT]
+            elif scope and len(scope)<=6 and all(i in INFO for i in scope):
+                return "Ваша подборка",list(dict.fromkeys(scope))
+            return "", []
+
         def product(k, scope=""):
-            _, desc, slug = INFO[k]
-            ids = list(CAT)
-            if scope and len(scope)<=len(CAT) and k in scope and all(i in CAT for i in scope):
-                ids = list(dict.fromkeys(scope))
-            suffix = " " + "".join(ids) if ids != list(CAT) else ""
+            d = DATA[k]
+            _, ids = view(scope)
+            if k not in ids:
+                scope = ""
+                ids = list(INFO) if k in INFO else [k]
+            suffix = " "+scope if scope else ""
             idx = ids.index(k)
-            previous, following = ids[idx-1], ids[(idx+1) % len(ids)]
-            size = {"1":"85 г", "2":"50 мл", "4":"110 мл", "5":"30 мл"}.get(k)
-            marker = (f"  ·  {size}" if size else "")
-            rows = [[("В корзину · " + rub(CAT[k][1]), "+ " + k)]]
+            price = "Около " + rub(CAT[k][1])
+            rows = []
+            if d.get("soon"):
+                price = "Скоро в продаже · "+price.lower()
+            elif k == special:
+                price = "По акции на marykay.ru · 1 ₽ при заказе от 5 200 ₽"
+                rows.append([("Условия акции", "/deals")])
+            else:
+                rows.append([("В корзину · "+rub(CAT[k][1]), "+ "+k)])
             if len(ids)>1:
-                rows.append([("‹ Предыдущий", "item "+previous+suffix),
-                             ("Следующий ›", "item "+following+suffix)])
-            rows += [
-                [("♥ Убрать" if k in saved else "♡ В избранное", "heart "+k+suffix),
-                 ("О товаре ↗", "https://marykay.ru/product/"+slug)],
-                [("Каталог","Каталог"),basket()],
-                [("Главная","/start")],
-            ]
-            if suffix and len(ids)>1:
-                rows[-1].insert(0,("‹ К подборке","picks "+"".join(ids)))
-            count = f"   ·   {idx+1} из {len(ids)}" if len(ids)>1 else ""
-            say(f"{CAT[k][0]}{marker}\n\n{desc}\n\nОколо {rub(CAT[k][1])}{count}", rows, picture=k)
+                rows.append([("‹ Предыдущий","item "+ids[idx-1]+suffix),
+                             ("Следующий ›","item "+ids[(idx+1)%len(ids)]+suffix)])
+            links = [("♥ Убрать" if k in saved else "♡ В избранное", "heart "+k+suffix)]
+            slug = INFO[k][2] if k in INFO else d.get("slug")
+            if slug:
+                links.append(("О товаре ↗","https://marykay.ru/product/"+slug))
+            rows += [links,[(f"Фото в каталоге · стр. {d['p']} ↗",BOOK+"#page="+str(d["p"]))],
+                     [("Каталог","Каталог"),basket()],[("Главная","/start")]]
+            if scope and len(ids)>1:
+                rows[-1].insert(0,("‹ К подборке",f"browse {scope} {idx//PAGE}"))
+            name = d["n"]
+            if k in INFO:
+                name = CAT[k][0]+" · "+d["n"].rsplit(", ",1)[-1]
+            desc = INFO[k][1] if k in INFO else d["note"]
+            detail = d["g"] + (" · Новинка" if d["new"] else "")
+            if d["code"]:
+                detail += "\nАртикул "+d["code"]
+            if len(ids)>1:
+                detail += f"\n{idx+1} из {len(ids)}"
+            say("\n\n".join(filter(None,[name,price,desc,detail])),rows,picture=k if k in INFO else "")
 
-        def selection(ids,title):
+        def selection(ids,title,page=0,scope=""):
             ids = list(dict.fromkeys(k for k in ids if k in CAT))
-            if len(ids)==1:
-                return product(ids[0], ids[0])
             if not ids:
-                return say("Эта подборка устарела. Откройте каталог ещё раз.")
-            items = [[(SHORT[k]+" · "+rub(CAT[k][1]), "item "+k+" "+"".join(ids))] for k in ids]
-            say(title+"\n\nНажмите на товар, чтобы посмотреть фото. Цены для ориентира.",
-                items + [home,[("‹ Подобрать ещё","guide"),("Главная","/start")]], picture="home")
+                return say("Подборка устарела. Откройте каталог ещё раз.")
+            if not scope:
+                values = (uid,title," ".join(ids))
+                db.execute("INSERT OR IGNORE INTO views(uid,title,ids) VALUES(?,?,?)",values)
+                vid = db.execute("SELECT id FROM views WHERE uid=? AND title=? AND ids=?",values).fetchone()[0]
+                scope = "v"+str(vid)
+                db.execute("DELETE FROM views WHERE uid=? AND id NOT IN (SELECT id FROM views WHERE uid=? ORDER BY id DESC LIMIT 100)",(uid,uid))
+            if len(ids)==1:
+                return product(ids[0],scope)
+            pages = (len(ids)+PAGE-1)//PAGE
+            page = min(page,pages-1)
+            rows = []
+            for k in ids[page*PAGE:(page+1)*PAGE]:
+                label = "Скоро" if DATA[k].get("soon") else "Акция" if k == special else rub(CAT[k][1])
+                rows.append([(SHORT[k]+" · "+label, "item "+k+" "+scope)])
+            if pages>1:
+                rows.append([("‹ Назад",f"browse {scope} {(page-1)%pages}"),("Дальше ›",f"browse {scope} {(page+1)%pages}")])
+            say(f"{title} · {len(ids)}\nСтраница {page+1} из {pages}\n\nЦены для ориентира. Нажмите на название, чтобы открыть карточку.",
+                rows+[home,[("Подобрать ещё","guide"),("Главная","/start")]],picture="")
 
-        if msg == "/start":
+        if op == "browse":
+            title, ids = view(key)
+            selection(ids,title,int(parts[2]) if len(parts)==3 and re.fullmatch("[0-9]{1,4}",parts[2]) else 0,key)
+        elif msg == "/new":
+            selection([k for k,d in DATA.items() if d["new"]],"✨ Новинки декабря 2026")
+        elif msg == "/soon":
+            selection([k for k,d in DATA.items() if d.get("soon")],"Скоро в продаже")
+        elif msg == "/deals":
+            if special:
+                shade,end = ("Сапфир",30) if special=="p84" else ("Изумруд",15)
+                say(f"Подводка «{shade}» за 1 ₽\n\nДо {end} декабря 2026 года, 23:59 мск. На marykay.ru соберите корзину от 5 200 ₽ после скидок, без доставки. При оформлении добавьте одну подводку за 1 ₽. Количество ограничено.\n\nАкция действует только на сайте. В заявке через бота скидки нет.",
+                    [[("Условия на marykay.ru ↗",PROMO)],[("Посмотреть подводку","item "+special)],home,[("Главная","/start")]],picture="")
+            else:
+                say("Сейчас в боте нет подтверждённых акций.",[[("Mary Kay Россия ↗",URL)],home,[("Главная","/start")]])
+        elif msg == "/start":
             say(
                 "Здравствуйте! Что подбираете?\n\nМожно написать своими словами, например «крем для рук» или «подарок до 2 500 ₽».\n\nmary bot · независимая подборка Mary Kay. Цены и наличие уточнит продавец.",
-                [[("Подобрать средство","guide")],
-                 [("Каталог · "+str(len(CAT)), "Каталог"), ("🎁 До 2 500 ₽", "до 2500")],
+                [[("Каталог · "+str(len(CAT)), "Каталог"),("Подобрать","guide")],
+                 [("✨ Новинки","/new"),("🎁 Акции","/deals")],
+                 [("До 2 500 ₽","до 2500"),("Скоро в продаже","/soon")],
                  [("♡ Избранное", "fav"), basket()],
                  [("Мои заявки","Мои заявки"),("Как заказать?", "/help")]] + menu[3:], picture="home",
             )
@@ -208,7 +281,7 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             say("Что вам нужно?\n\nВыберите задачу или напишите свой бюджет.",
                 [[("Смягчить руки","item 1 1"),("Снять макияж","item 4 4")],
                  [("Уход за сухой кожей лица","item 3 3")],
-                 [("Сравнить сыворотки","compare"),("Выбрать аромат","item 2 2")],
+                 [("Сравнить сыворотки","compare"),("Выбрать аромат","group Ароматы")],
                  [("Подарок до 2 500 ₽","до 2500")],
                  [("Главная","/start"),basket()]],picture="home")
         elif msg == "compare":
@@ -225,20 +298,21 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             say(
                 "Я понимаю текст и нажатия кнопок. Напишите название товара или откройте каталог."
             )
-        elif msg in ("Каталог", "/shop", "fav") or op == "group":
-            subset = [k for k in CAT if (msg != "fav" or k in saved)
-                      and (op != "group" or INFO[k][0] == key)]
-            rows = [[(SHORT[k]+" · "+rub(CAT[k][1]), "item "+k)] for k in subset]
-            title = "♡ Избранное" if msg == "fav" else "Каталог Mary Kay"
-            note = "В боте только часть ассортимента. Откройте товар, чтобы посмотреть фото и примерную цену." if rows else "Здесь появятся товары, которые вы сохраните кнопкой «♡ В избранное»."
-            if msg == "fav" or op == "group":
-                rows.append([("Все товары", "Каталог")])
-            if msg == "fav" and subset:
-                for row in rows[:len(subset)]:
-                    t,v = row[0]
-                    row[0] = (t,v+" "+"".join(subset))
-            rows += [[("Весь каталог Mary Kay ↗",URL)],[("Главная", "/start"),basket()]]
-            say(title+"\n\n"+note, rows, picture="home")
+        elif msg in ("Каталог","/shop"):
+            buttons = [(g,"group "+g) for g in GROUPS]
+            rows = [buttons[i:i+2] for i in range(0,len(buttons),2)]
+            say("Каталог Mary Kay · декабрь 2026\n\nВыберите раздел или напишите название, артикул или бюджет. Оттенки показаны отдельно.",
+                rows+[[("✨ Новинки","/new"),("🎁 Акции","/deals")],[("Весь каталог Mary Kay ↗",URL)],[("Главная","/start"),basket()]],picture="")
+        elif msg == "fav":
+            if saved:
+                selection([k for k in DATA if k in saved],"♡ Избранное")
+            else:
+                say("Здесь появятся товары, которые вы сохраните кнопкой «♡ В избранное».")
+        elif op == "group" or msg.casefold() in [g.casefold() for g in GROUPS]:
+            group = msg.partition(" ")[2] if op=="group" else msg
+            selection([k for k,d in DATA.items() if d["g"].casefold()==group.casefold()],group.capitalize())
+        elif re.fullmatch(r"(?:артикул\s*)?[0-9]{8}",msg,re.I):
+            selection([k for k,d in DATA.items() if msg[-8:] in d["code"].split("/")],"Поиск по артикулу") if any(msg[-8:] in d["code"].split("/") for d in DATA.values()) else say("Такого артикула нет в подборке. Попробуйте название.")
         elif op in ("item", "heart") and key in CAT:
             k = key
             if op == "heart":
@@ -250,6 +324,12 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
                     saved.add(k)
             product(k, parts[2] if len(parts)>2 else "")
         elif op in ("+", "-") and key in CAT:
+            if op == "+" and (DATA[key].get("soon") or key == special):
+                product(key)
+                return out
+            if op == "+" and db.execute("SELECT count(*) FROM cart WHERE uid=? AND sku<>?", (uid,key)).fetchone()[0]>=8:
+                show_cart("В одной заявке до 8 разных товаров. Остальные можно отправить второй заявкой.\n\n")
+                return out
             current = db.execute(
                 "SELECT qty FROM cart WHERE uid=? AND sku=?", (uid, key)
             ).fetchone()
@@ -295,6 +375,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             ).fetchone()
             if not items:
                 say("Корзина пуста")
+            elif any(DATA[k].get("soon") or k == special for k,q in items):
+                show_cart("Уберите из корзины анонсы и товары, доступные только по акции на сайте.\n\n")
             elif not prev or prev[0] != body or str(prev[1]) != key:
                 show_cart("Сверьте состав и сумму ещё раз.\n\n")
             else:
@@ -584,6 +666,8 @@ def main():
     try:
         api("setMyCommands",commands=[
             {"command":"start","description":"Открыть витрину"},
+            {"command":"new","description":"Новинки"},
+            {"command":"deals","description":"Акции"},
             {"command":"shop","description":"Посмотреть косметику"},
             {"command":"cart","description":"Проверить корзину"},
             {"command":"orders","description":"Мои заявки"},

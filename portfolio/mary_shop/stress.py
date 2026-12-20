@@ -33,7 +33,7 @@ def check():
     for event in range(1, 10001):
         user = rng.randrange(1, 51)
         cart = carts[user]
-        k = rng.choice(list(CAT))
+        k = rng.choice([sku for sku in CAT if sku not in ("p124","p145","p84","p85")])
         action = rng.choice(
             [
                 "+",
@@ -51,6 +51,8 @@ def check():
         counts[action] += 1
         actor = user
         if action in ("+", "-"):
+            if action == "+" and len(cart) == 8 and k not in cart:
+                k = next(iter(cart))
             cmd = action + " " + k
             cart[k] = max(0, min(20, cart[k] + (1 if action == "+" else -1)))
             if not cart[k]:
