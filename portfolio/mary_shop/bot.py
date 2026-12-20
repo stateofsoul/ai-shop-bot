@@ -1,6 +1,11 @@
 """Private Telegram storefront. Run python bot.py or python bot.py --demo."""
 
-import json, os, sqlite3, sys, time
+import json, os, sqlite3, sys, time, re
+
+if __package__:
+    from .dialogue import command, answer
+else:
+    from dialogue import command, answer
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError
@@ -127,7 +132,7 @@ def handle(db, uid, msg, admin, event, mid=None):
                 note
                 + "КОРЗИНА\n\n"
                 + body
-                + "\n\nЦены ориентировочные. Для уточнения наличия и доставки продавец получит состав заявки. Оплаты здесь нет.",
+                + "\n\nПроверьте состав заявки. После отправки продавец уточнит наличие, цену и способ получения. Деньги не спишутся.",
                 rows
                 + [
                     [("Отправить заявку", f"buy {event}")],
@@ -135,16 +140,29 @@ def handle(db, uid, msg, admin, event, mid=None):
                 ],
             )
 
+        msg = command(msg.strip())
         parts = msg.split()
         op = parts[0] if parts else ""
         key = parts[1] if len(parts) > 1 else ""
         saved = {
             k for k, in db.execute("SELECT sku FROM favorites WHERE uid=?", (uid,))
         }
-        if msg in ("/start", "/help"):
+        if op == "/pair":
+            return []
+        if msg == "/start":
             say(
-                "MARY KAY   /   Подбор ухода\n\nОткройте каталог или сохраните понравившиеся средства в избранное.\n\nНезависимая витрина. Наличие, цену и способ получения уточнит продавец. Не отправляйте реквизиты карты."
+                "Здравствуйте! Это Lumière Beauty. Здесь можно выбрать косметику Mary Kay и оставить заявку продавцу.\n\nЧто ищете? Напишите «крем для рук» или «до 2 000 ₽». Можно сразу открыть каталог.\n\nЭто независимая витрина. Наличие и итоговую цену подтвердит продавец."
                 + ("\n\n/queue • новые заявки" if uid == admin else "")
+            )
+        elif msg == "/help":
+            say(
+                "Как заказать\n\n1. Выберите товар и нажмите «В корзину».\n2. Проверьте количество и сумму.\n3. Нажмите «Отправить заявку».\n\nОтвет продавца придёт сюда. Статус можно посмотреть в разделе «Мои заявки». Бот не принимает оплату."
+            )
+        elif msg == "/id":
+            say(f"Ваш Telegram ID в этом чате — {uid}.")
+        elif msg == "/unsupported":
+            say(
+                "Я понимаю текст и нажатия кнопок. Напишите название товара или откройте каталог."
             )
         elif msg in ("Каталог", "/shop", "fav") or op == "group":
             groups = list(dict.fromkeys(INFO[k][0] for k in CAT))
@@ -195,6 +213,12 @@ def handle(db, uid, msg, admin, event, mid=None):
                 + menu,
             )
         elif op in ("+", "-") and key in CAT:
+            current = db.execute(
+                "SELECT qty FROM cart WHERE uid=? AND sku=?", (uid, key)
+            ).fetchone()
+            if op == "+" and current and current[0] >= 20:
+                show_cart("В одной заявке можно выбрать до 20 штук каждого товара.\n\n")
+                return out
             db.execute("INSERT OR IGNORE INTO cart VALUES(?,?,0)", (uid, key))
             db.execute(
                 "UPDATE cart SET qty=min(20,qty+?) WHERE uid=? AND sku=?",
@@ -243,7 +267,8 @@ def handle(db, uid, msg, admin, event, mid=None):
                 db.execute("DELETE FROM cart WHERE uid=?", (uid,))
                 db.execute("DELETE FROM review WHERE uid=?", (uid,))
                 say(
-                    f"Заявка №{oid} сохранена. Ожидайте ответа продавца.\n\n" + body,
+                    f"Заявка №{oid} сохранена. Продавец ответит в этом чате.\n\n"
+                    + body,
                     [[("Написать продавцу", f"ask {oid}")]] + menu,
                 )
                 say(f"Новая заявка №{oid}\n\n{body}", actions(oid), admin)
@@ -285,16 +310,26 @@ def handle(db, uid, msg, admin, event, mid=None):
             row = db.execute(
                 "SELECT uid,status,id,receipt FROM orders WHERE id=?", (key,)
             ).fetchone()
-            if not row or (
-                uid != admin
-                and (row[0] != uid or op not in ("order", "ask", "/ask", "cancel"))
+            if (
+                not row
+                or (op in ("cancel", "ask", "/ask") and row[0] != uid)
+                or (
+                    uid != admin
+                    and (row[0] != uid or op not in ("order", "ask", "/ask", "cancel"))
+                )
             ):
                 say("Заявка не найдена")
             else:
                 owner, status, oid, receipt = row
                 if op == "order":
                     keys = (
-                        actions(oid)
+                        (
+                            actions(oid)
+                            if status == "Новая"
+                            else [
+                                [("Ответить", f"reply {oid}"), ("Все новые", "/queue")]
+                            ]
+                        )
                         if uid == admin
                         else [[("Написать продавцу", f"ask {oid}")]]
                         + (
@@ -318,10 +353,12 @@ def handle(db, uid, msg, admin, event, mid=None):
                         )
                     else:
                         text = msg.split(maxsplit=2)[2]
-                        if len(text) > 1500:
+                        if re.search(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)", text):
+                            say("Не отправляйте номер карты. Сообщение не передано.")
+                        elif len(text) > 1500:
                             say("Сократите текст до 1500 символов.")
                         else:
-                            say("Сообщение поставлено в очередь отправки.")
+                            say("Отправляю сообщение. Ответ придёт в этот чат.")
                             say(
                                 f"Заявка №{oid}\n\n" + text,
                                 [
@@ -340,7 +377,9 @@ def handle(db, uid, msg, admin, event, mid=None):
                                 admin if customer else owner,
                             )
                 elif status != "Новая":
-                    say("Уже обработана")
+                    say(
+                        "Уже обработана. Текущий статус заявки можно посмотреть в меню."
+                    )
                 else:
                     status = {
                         "/accept": "Подтверждена",
@@ -355,7 +394,7 @@ def handle(db, uid, msg, admin, event, mid=None):
                         admin if op == "cancel" else owner,
                     )
         else:
-            say("Выберите действие в меню.")
+            say(*answer(msg, CAT, SHORT, rub, menu))
     return out
 
 
@@ -437,7 +476,7 @@ def process(db, update, admin, call=api):
             pass
     if chat.get("type") != "private" or (cb and cb["from"]["id"] != chat["id"]):
         return
-    text = cb.get("data") if cb else m.get("text")
+    text = cb.get("data") if cb else m.get("text") or "/unsupported"
     if text:
         handle(
             db,
