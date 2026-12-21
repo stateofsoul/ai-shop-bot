@@ -126,3 +126,68 @@ def test_same_cart_prefix():
         assert str(i)+". "+bot.CAT[k][0] in body
         assert rows[i-1][1][1]=="item "+k
     db.close()
+
+
+def test_shared_photos_are_marked():
+    from collections import defaultdict
+
+    groups = defaultdict(set)
+    for sku in bot.DATA:
+        groups[photos.asset(sku)[1]].add(sku)
+
+    shared = {frozenset(group) for group in groups.values() if len(group) > 1}
+    allowed = {frozenset(pair) for pair in [
+        ("p0", "p1"), ("p2", "p3"), ("p4", "p5"), ("p80", "p81")
+    ]}
+    assert shared <= allowed
+    db = sqlite3.connect(":memory:")
+    try:
+        bot.init(db)
+        for update, sku in enumerate(bot.DATA, 1):
+            _, caption, _ = bot.handle(db, 7, "item " + sku, 99, update)[0]
+            is_shared = len(groups[photos.asset(sku)[1]]) > 1
+            assert ("Фото общее" in caption) == is_shared, sku
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("sku", ALL)
+def test_new_product_has_full_size_local_photo(sku):
+    import io
+    from PIL import Image
+
+    path = photos.IMAGES / "hi" / (sku + ".jpg")
+    data = path.read_bytes()
+    assert photos.asset(sku)[0] == data
+    with Image.open(io.BytesIO(data)) as photo:
+        photo.load()
+        assert min(photo.size) >= 800
+
+
+@pytest.mark.parametrize("sku", ALL)
+def test_old_photo_cache_after_upgrade(sku, monkeypatch, tmp_path):
+    db = sqlite3.connect(":memory:")
+    bot.init(db)
+    events = []
+
+    def telegram(method, **params):
+        events.append(params)
+        return {"photo": [{"file_id": "file" + str(len(events))}]}
+
+    args = {"chat_id": 7, "text": bot.DATA[sku]["note"], "reply_markup": {}}
+    try:
+        # Simulate the previous deployment with only the catalogue archive.
+        with monkeypatch.context() as patch:
+            patch.setattr(photos, "IMAGES", tmp_path)
+            photos.asset.cache_clear()
+            assert photos.present(db, telegram, args, None, sku)
+            assert events[0]["_jpg"].startswith(b"\xff\xd8")
+        photos.asset.cache_clear()
+        assert photos.present(db, telegram, args, 88, sku)
+        assert events[1]["_jpg"] != events[0]["_jpg"]
+        assert events[1]["_jpg"] == (photos.IMAGES / "hi" / (sku + ".jpg")).read_bytes()
+        assert photos.present(db, telegram, args, 89, sku)
+        assert events[2]["media"]["media"] == "file2"
+    finally:
+        photos.asset.cache_clear()
+        db.close()
