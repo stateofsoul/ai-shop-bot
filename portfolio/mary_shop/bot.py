@@ -278,8 +278,9 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             favorite = ("Убрать из избранного", "unsave ") if k in saved else ("❤️ В избранное", "save ")
             links = [(favorite[0], favorite[1]+k+suffix)]
             slug = INFO[k][2] if k in INFO else d.get("slug")
-            if slug:
-                links.append(("О товаре ↗","https://marykay.ru/product/"+slug))
+            source = "https://marykay.ru/product/"+slug if slug else d.get("source", "")
+            if source:
+                links.append(("Mary Kay ↗",source))
             rows.append(links)
             if flow.companions(k, DATA, special):
                 rows.append([("С чем сочетать", "pairing "+k+suffix)])
@@ -292,10 +293,8 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             name = d["n"]
             if k in INFO:
                 name = CAT[k][0]+" · "+d["n"].rsplit(", ",1)[-1]
-            desc = INFO[k][1] if k in INFO else flow.guidance(k,d)
+            desc = d["note"]
             detail = d["g"] + (" · Новинка" if d["new"] else "")
-            if d["code"]:
-                detail += "\n"+("Артикулы " if "/" in d["code"] else "Артикул ")+d["code"].replace("/",", ")
             if len(ids)>1:
                 detail += f"\n{idx+1} из {len(ids)}"
             if k == "p124":
@@ -463,9 +462,9 @@ def handle(db, uid, msg, admin, event, mid=None, was_photo=False):
             code = re.search(r"[0-9]+$", msg).group()
             found = [k for k,d in DATA.items() if code in d["code"].split("/")]
             if found:
-                selection(found,"Поиск по артикулу")
+                selection(found,"Результаты поиска")
             else:
-                say("Такого артикула нет в подборке. Попробуйте название.",[home])
+                say("Товар не найден. Попробуйте поиск по названию.",[home])
         elif op in ("item", "heart", "save", "unsave") and key in CAT:
             # Old toggle buttons only refresh the card. New buttons express intent.
             scope = parts[2] if len(parts)>2 else ""

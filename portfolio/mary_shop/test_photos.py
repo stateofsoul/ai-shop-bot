@@ -135,4 +135,6 @@ def test_official_photo(db, sku):
     handle(db,7,"item "+sku,99,1)
     deliver(db,lambda method, **kw: log.append((method,kw)))
     assert log[0][0]=="sendPhoto" and log[0][1]["_jpg"]==jpg
-    assert DATA[sku]["code"].split("/")[0] in log[0][1]["caption"]
+    caption=log[0][1]["caption"]
+    assert DATA[sku]["note"] in caption and "артикул" not in caption.lower()
+    assert not any(c in caption for c in DATA[sku]["code"].split("/"))

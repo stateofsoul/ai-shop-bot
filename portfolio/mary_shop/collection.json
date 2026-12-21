@@ -6,7 +6,7 @@
   "code": "10268573/10268639",
   "g": "Наборы",
   "new": false,
-  "note": "Очищающее средство, тоник, флюид и гель для кожи вокруг глаз.",
+  "note": "Для базового ухода от очищения до увлажнения. В набор входят очищающее средство, тоник, флюид и гель для кожи вокруг глаз.",
   "short": "Customized · сухая кожа"
  },
  "p1": {
@@ -16,7 +16,7 @@
   "code": "10268574/10269019",
   "g": "Наборы",
   "new": false,
-  "note": "Очищающее средство, тоник, флюид и гель для кожи вокруг глаз.",
+  "note": "Для базового ухода от очищения до увлажнения. В набор входят очищающее средство, тоник, флюид и гель для кожи вокруг глаз.",
   "short": "Customized · нормальная и комбинированная"
  },
  "p2": {
@@ -26,7 +26,7 @@
   "code": "10268569/10268633",
   "g": "Наборы",
   "new": false,
-  "note": "Пенка, эссенция-тоник, крем для лица и крем для кожи вокруг глаз.",
+  "note": "Уход для более ровного тона и сияния кожи. В наборе пенка, эссенция-тоник, увлажняющий крем и крем для кожи вокруг глаз.",
   "short": "LumiVie · с кремом"
  },
  "p3": {
@@ -36,7 +36,7 @@
   "code": "10268568/10268632",
   "g": "Наборы",
   "new": false,
-  "note": "Пенка, эссенция-тоник, лосьон и крем для кожи вокруг глаз.",
+  "note": "Вариант системы LumiVie с лёгким лосьоном. В комплект также входят пенка, эссенция-тоник и крем для кожи вокруг глаз.",
   "short": "LumiVie · с лосьоном"
  },
  "p4": {
@@ -46,7 +46,7 @@
   "code": "10268571/10268635",
   "g": "Наборы",
   "new": false,
-  "note": "Очищающее средство, тоник, дневной крем, ночной крем и крем для кожи вокруг глаз.",
+  "note": "В набор входят очищающее средство, тоник, дневной и ночной кремы, а также крем для кожи вокруг глаз.",
   "short": "5X · нормальная и сухая"
  },
  "p5": {
@@ -56,7 +56,7 @@
   "code": "10268570/10268634",
   "g": "Наборы",
   "new": false,
-  "note": "Очищающее средство, тоник, дневной крем, ночной крем и крем для кожи вокруг глаз.",
+  "note": "В набор входят очищающее средство, тоник, дневной и ночной кремы, а также крем для кожи вокруг глаз.",
   "short": "5X · комбинированная и жирная"
  },
  "p6": {
@@ -66,7 +66,7 @@
   "code": "10268572/10268638",
   "g": "Наборы",
   "new": false,
-  "note": "Пенка, тоник, укрепляющий крем для лица и крем для кожи вокруг глаз. Для всех типов кожи.",
+  "note": "Система для ухода за зрелой кожей. В наборе пенка, тоник, укрепляющий крем для лица и крем для кожи вокруг глаз.",
   "short": "TimeWise Plus+ · зрелая кожа"
  },
  "p7": {
@@ -76,9 +76,10 @@
   "code": "10228066",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Мягко очищает сухую кожу. В составе есть экстракты водорослей и семян льна.",
   "slug": "ochishchaiushchee-sredstvo-dlia-sukhoi-kozhi-customized-skincare_10228066",
-  "short": "Очищение для сухой кожи"
+  "short": "Очищение для сухой кожи",
+  "source": "https://marykay.ru/product/ochishchaiushchee-sredstvo-dlia-sukhoi-kozhi-customized-skincare_10228066"
  },
  "p8": {
   "p": 41,
@@ -87,9 +88,10 @@
   "code": "10228067",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Очищает кожу и помогает уменьшить жирный блеск. В составе есть аминокислоты, которые поддерживают защитные функции кожи.",
   "slug": "ochishchaiushchee-sredstvo-dlia-norm-komb-kozhi-customized-skincare_10228067",
-  "short": "Очищение · нормальная и комбинированная"
+  "short": "Очищение · нормальная и комбинированная",
+  "source": "https://marykay.ru/product/ochishchaiushchee-sredstvo-dlia-norm-komb-kozhi-customized-skincare_10228067"
  },
  "p9": {
   "p": 41,
@@ -98,9 +100,10 @@
   "code": "10109256",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Воздушная пенка бережно смывает загрязнения и оставляет ощущение мягкости и свежести.",
   "slug": "ochishchaiushchaia-penka-lumivie_10109256",
-  "short": "Очищающая пенка LumiVie"
+  "short": "Очищающая пенка LumiVie",
+  "source": "https://marykay.ru/product/ochishchaiushchaia-penka-lumivie_10109256"
  },
  "p10": {
   "p": 41,
@@ -109,9 +112,10 @@
   "code": "10154869",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Кремовая текстура с мелкими отшелушивающими частицами. Очищает кожу и подготавливает её к дальнейшему уходу.",
   "slug": "ochishchaiushchee-sredstvo-timewise-5x-dlia-norm-sukh-kozhi_10154869",
-  "short": "Очищение 5X · нормальная и сухая"
+  "short": "Очищение 5X · нормальная и сухая",
+  "source": "https://marykay.ru/product/ochishchaiushchee-sredstvo-timewise-5x-dlia-norm-sukh-kozhi_10154869"
  },
  "p11": {
   "p": 41,
@@ -120,9 +124,10 @@
   "code": "10154858",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Гель с мелкими отшелушивающими частицами удаляет загрязнения и подготавливает кожу к следующему этапу ухода.",
   "slug": "ochishchaiushchee-sredstvo-timewise-5x-dlia-komb-zhirn-kozhi_10154858",
-  "short": "Очищение 5X · комбинированная и жирная"
+  "short": "Очищение 5X · комбинированная и жирная",
+  "source": "https://marykay.ru/product/ochishchaiushchee-sredstvo-timewise-5x-dlia-komb-zhirn-kozhi_10154858"
  },
  "p12": {
   "p": 41,
@@ -131,7 +136,7 @@
   "code": "10235217",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Пенка для умывания из серии TimeWise Plus+ для зрелой кожи. В системе ухода её используют перед тоником.",
   "short": "Пенка TimeWise Plus+"
  },
  "p13": {
@@ -141,9 +146,10 @@
   "code": "10113998",
   "g": "Тоники и эссенции",
   "new": false,
-  "note": "",
+  "note": "Увлажняет кожу перед нанесением сыворотки или крема. У эссенции лёгкая текстура.",
   "slug": "uvlazhniaiushchaia-obnovliaiushchaia-essentsiia-timewise-5x_10113998",
-  "short": "Увлажняющая эссенция 5X"
+  "short": "Увлажняющая эссенция 5X",
+  "source": "https://marykay.ru/product/uvlazhniaiushchaia-obnovliaiushchaia-essentsiia-timewise-5x_10113998"
  },
  "p14": {
   "p": 41,
@@ -152,8 +158,9 @@
   "code": "10228068",
   "g": "Тоники и эссенции",
   "new": false,
-  "note": "",
-  "short": "Тоник для сухой кожи"
+  "note": "Тоник без спирта помогает смягчить и успокоить сухую кожу после умывания.",
+  "short": "Тоник для сухой кожи",
+  "source": "https://marykay.ru/blog/nochnoi-uhod-za-kojei-lica"
  },
  "p15": {
   "p": 41,
@@ -162,8 +169,9 @@
   "code": "10228069",
   "g": "Тоники и эссенции",
   "new": false,
-  "note": "",
-  "short": "Тоник · нормальная и комбинированная"
+  "note": "Удаляет излишки кожного жира, освежает и придаёт коже лёгкую матовость.",
+  "short": "Тоник · нормальная и комбинированная",
+  "source": "https://marykay.ru/blog/mify-i-fakty-o-letnem-uhode-za-kojei"
  },
  "p16": {
   "p": 41,
@@ -172,8 +180,9 @@
   "code": "10106970",
   "g": "Тоники и эссенции",
   "new": false,
-  "note": "",
-  "short": "Эссенция-тоник LumiVie"
+  "note": "Сочетает свойства тоника и эссенции. Помогает восстановить баланс кожи после умывания и подготовить её к дальнейшему уходу.",
+  "short": "Эссенция-тоник LumiVie",
+  "source": "https://marykay.ru/blog/mify-i-fakty-o-letnem-uhode-za-kojei"
  },
  "p17": {
   "p": 41,
@@ -182,8 +191,9 @@
   "code": "10090005",
   "g": "Тоники и эссенции",
   "new": false,
-  "note": "",
-  "short": "Обновляющий тоник TimeWise"
+  "note": "Завершает очищение и увлажняет кожу. В составе есть гиалуроновая кислота и ниацинамид. Не содержит спирта.",
+  "short": "Обновляющий тоник TimeWise",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-obnovliaiushchii-tonik-timewise_10090005"
  },
  "p18": {
   "p": 42,
@@ -192,9 +202,10 @@
   "code": "10228070",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Помогает сохранить влагу в коже. Формула содержит аминокислоты и антиоксиданты, в том числе силимарин.",
   "slug": "uvlazhniaiushchii-fliuid-dlia-sukhoi-kozhi-customized-skincare_10228070",
-  "short": "Флюид для сухой кожи"
+  "short": "Флюид для сухой кожи",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-fliuid-dlia-sukhoi-kozhi-customized-skincare_10228070"
  },
  "p19": {
   "p": 42,
@@ -203,9 +214,10 @@
   "code": "10228071",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Лёгкое увлажняющее средство с аминокислотами и антиоксидантами. Помогает сохранить мягкость и гладкость кожи.",
   "slug": "uvlazhniaiushchii-fliuid-dlia-norm-komb-kozhi-customized-skincare_10228071",
-  "short": "Флюид · нормальная и комбинированная"
+  "short": "Флюид · нормальная и комбинированная",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-fliuid-dlia-norm-komb-kozhi-customized-skincare_10228071"
  },
  "p20": {
   "p": 42,
@@ -214,9 +226,10 @@
   "code": "10105929",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Питательный крем помогает увлажнить и смягчить кожу. В составе есть экстракты чёрного жемчуга и самфира.",
   "slug": "uvlazhniaiushchii-krem-lumivie_10105929",
-  "short": "Увлажняющий крем LumiVie"
+  "short": "Увлажняющий крем LumiVie",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-krem-lumivie_10105929"
  },
  "p21": {
   "p": 42,
@@ -225,9 +238,10 @@
   "code": "10106971",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Лёгкий лосьон увлажняет кожу и помогает выровнять тон. В составе есть экстракты чёрного жемчуга и мексиканского кактуса.",
   "slug": "uvlazhniaiushchii-los-on-lumivie_10106971",
-  "short": "Увлажняющий лосьон LumiVie"
+  "short": "Увлажняющий лосьон LumiVie",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-los-on-lumivie_10106971"
  },
  "p22": {
   "p": 42,
@@ -236,9 +250,10 @@
   "code": "10154851",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Дневной этап системы TimeWise 5X. Эта версия крема предназначена для комбинированной и жирной кожи.",
   "slug": "dnevnoi-krem-timewise-5x-dlia-komb-zhirn-kozhi_10154851",
-  "short": "Дневной крем · комбинированная и жирная"
+  "short": "Дневной крем · комбинированная и жирная",
+  "source": "https://marykay.ru/product/dnevnoi-krem-timewise-5x-dlia-komb-zhirn-kozhi_10154851"
  },
  "p23": {
   "p": 42,
@@ -247,9 +262,10 @@
   "code": "10154862",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Крем для утреннего ухода с пептидами, ресвератролом и экстрактом мексиканского кактуса.",
   "slug": "dnevnoi-krem-timewise-5x-dlia-norm-sukh-kozhi_10154862",
-  "short": "Дневной крем · нормальная и сухая"
+  "short": "Дневной крем · нормальная и сухая",
+  "source": "https://marykay.ru/product/dnevnoi-krem-timewise-5x-dlia-norm-sukh-kozhi_10154862"
  },
  "p24": {
   "p": 42,
@@ -258,9 +274,10 @@
   "code": "10154865",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Для вечернего ухода. Пептиды, ресвератрол и экстракт китайской сливы помогают коже восстановиться за ночь и сделать морщины менее заметными.",
   "slug": "nochnoi-krem-timewise-5x-dlia-norm-sukh-kozhi_10154865",
-  "short": "Ночной крем · нормальная и сухая"
+  "short": "Ночной крем · нормальная и сухая",
+  "source": "https://marykay.ru/product/nochnoi-krem-timewise-5x-dlia-norm-sukh-kozhi_10154865"
  },
  "p25": {
   "p": 42,
@@ -269,9 +286,10 @@
   "code": "10154854",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Для вечернего ухода. Пептиды, ресвератрол и экстракт китайской сливы помогают коже восстановиться за ночь и сделать морщины менее заметными.",
   "slug": "nochnoi-krem-timewise-5x-dlia-komb-zhirn-kozhi_10154854",
-  "short": "Ночной крем · комбинированная и жирная"
+  "short": "Ночной крем · комбинированная и жирная",
+  "source": "https://marykay.ru/product/nochnoi-krem-timewise-5x-dlia-komb-zhirn-kozhi_10154854"
  },
  "p26": {
   "p": 42,
@@ -280,9 +298,10 @@
   "code": "10109824",
   "g": "Кремы и флюиды",
   "new": false,
-  "note": "",
+  "note": "Помогает повысить упругость зрелой кожи. В формуле есть экстракты снежного лотоса, шелковицы и водорослей.",
   "slug": "bioaktivnyi-ukrepliaiushchii-krem-timewise-plus-_10109824",
-  "short": "Укрепляющий крем Plus+"
+  "short": "Укрепляющий крем Plus+",
+  "source": "https://marykay.ru/product/bioaktivnyi-ukrepliaiushchii-krem-timewise-plus-_10109824"
  },
  "p27": {
   "p": 42,
@@ -291,8 +310,9 @@
   "code": "10066894",
   "g": "Вокруг глаз",
   "new": false,
-  "note": "",
-  "short": "Успокаивающий гель для век"
+  "note": "Лёгкий гель с охлаждающим эффектом освежает кожу вокруг глаз и помогает уменьшить видимые признаки усталости.",
+  "short": "Успокаивающий гель для век",
+  "source": "https://marykay.ru/product/uspokaivaiushchii-gel-dlia-kozhi-vokrug-glaz_10066894"
  },
  "p28": {
   "p": 42,
@@ -301,9 +321,10 @@
   "code": "10256601/10035580",
   "g": "Вокруг глаз",
   "new": false,
-  "note": "",
+  "note": "Крем с лёгкой текстурой быстро впитывается и увлажняет нежную кожу вокруг глаз.",
   "slug": "uvlazhniaiushchii-krem-dlia-kozhi-vokrug-glaz-mary-kay_10035580",
-  "short": "Увлажняющий крем для век"
+  "short": "Увлажняющий крем для век",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-krem-dlia-kozhi-vokrug-glaz-mary-kay_10035580"
  },
  "p29": {
   "p": 42,
@@ -312,8 +333,9 @@
   "code": "10256602/10221286",
   "g": "Вокруг глаз",
   "new": false,
-  "note": "",
-  "short": "Крем для век TimeWise 5X"
+  "note": "Средство для ухода за кожей век. Помогает придать коже вокруг глаз более свежий и подтянутый вид.",
+  "short": "Крем для век TimeWise 5X",
+  "source": "https://marykay.ru/product/krem-dlya-profilaktiki-proyavleniya-morshchin-na-koje-vokrug-glaz-timewise-5x"
  },
  "p30": {
   "p": 42,
@@ -322,8 +344,9 @@
   "code": "10243289",
   "g": "Вокруг глаз",
   "new": false,
-  "note": "",
-  "short": "Крем для век TimeWise Plus+"
+  "note": "Уход за кожей верхнего века, внешних уголков глаз и области под глазами. Помогает уменьшить видимость морщин и тёмных кругов.",
+  "short": "Крем для век TimeWise Plus+",
+  "source": "https://marykay.ru/product/krem"
  },
  "4": {
   "p": 43,
@@ -332,9 +355,10 @@
   "code": "10035570",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Двухфазное средство снимает макияж с глаз, в том числе водостойкую тушь. Перед применением встряхните флакон.",
   "slug": "obezzhirennoe-sredstvo-dlia-sniatiia-makiiazha-s-glaz-mary-kay_10035570",
-  "short": "Обезжиренное средство для снятия макияжа с глаз"
+  "short": "Обезжиренное средство для снятия макияжа с глаз",
+  "source": "https://marykay.ru/product/obezzhirennoe-sredstvo-dlia-sniatiia-makiiazha-s-glaz-mary-kay_10035570"
  },
  "p32": {
   "p": 43,
@@ -343,9 +367,10 @@
   "code": "10160887",
   "g": "Очищение",
   "new": false,
-  "note": "",
+  "note": "Снимает макияж и очищает кожу лица за один этап.",
   "slug": "mitselliarnaia-voda-mary-kay_10160887",
-  "short": "Мицеллярная вода"
+  "short": "Мицеллярная вода",
+  "source": "https://marykay.ru/product/mitselliarnaia-voda-mary-kay_10160887"
  },
  "p33": {
   "p": 43,
@@ -354,7 +379,7 @@
   "code": "10201396",
   "g": "Маски",
   "new": false,
-  "note": "",
+  "note": "Скраб для механического отшелушивания кожи лица. В тюбике 88 мл.",
   "short": "Скраб для лица"
  },
  "3": {
@@ -364,8 +389,9 @@
   "code": "10228072",
   "g": "Маски",
   "new": false,
-  "note": "",
-  "short": "Маска для сухой кожи"
+  "note": "Кремовая маска с мелкими частицами одновременно увлажняет и мягко отшелушивает кожу. Без спирта, отдушек и красителей.",
+  "short": "Маска для сухой кожи",
+  "source": "https://marykay.ru/blog/maski-zachem-oni-nujny-i-kakuu-vybrat"
  },
  "p35": {
   "p": 43,
@@ -374,9 +400,10 @@
   "code": "10228073",
   "g": "Маски",
   "new": false,
-  "note": "",
+  "note": "Маска на основе глины очищает поры и впитывает излишки кожного жира. Мелкие частицы помогают отшелушить кожу.",
   "slug": "maska-dlia-norm-komb-kozhi-customized-skincare_10228073",
-  "short": "Маска · нормальная и комбинированная"
+  "short": "Маска · нормальная и комбинированная",
+  "source": "https://marykay.ru/product/maska-dlia-norm-komb-kozhi-customized-skincare_10228073"
  },
  "p36": {
   "p": 43,
@@ -385,9 +412,10 @@
   "code": "10232135",
   "g": "Маски",
   "new": false,
-  "note": "",
+  "note": "Помогает коже удерживать влагу. В составе есть аллантоин, который успокаивает кожу. В упаковке пять саше.",
   "slug": "uvlazhniaiushchaia-listovaia-maska-mary-kay_10232135",
-  "short": "Увлажняющая листовая маска"
+  "short": "Увлажняющая листовая маска",
+  "source": "https://marykay.ru/product/uvlazhniaiushchaia-listovaia-maska-mary-kay_10232135"
  },
  "p37": {
   "p": 43,
@@ -396,8 +424,9 @@
   "code": "10254431",
   "g": "Маски",
   "new": true,
-  "note": "",
-  "short": "Несмываемая крем-маска"
+  "note": "Кремовая маска для дополнительного увлажнения лица. После нанесения её не нужно смывать.",
+  "short": "Несмываемая крем-маска",
+  "source": "https://marykay.ru/product/uvlajnyaushchaya-nesmyvaemaya-krem-maska-mary-kay"
  },
  "p38": {
   "p": 43,
@@ -406,8 +435,9 @@
   "code": "10266961/10259079",
   "g": "Приборы",
   "new": false,
-  "note": "",
-  "short": "Аппарат RF/LED"
+  "note": "У аппарата пять функций. Это очищение, ионофорез, электромиостимуляция, радиочастотный режим с красным светом и охлаждение с голубым светом.",
+  "short": "Аппарат RF/LED",
+  "source": "https://marykay.ru/product/rf-led-mnogofunktsional-nyi-apparat-dlia-omolozheniia-kozhi"
  },
  "p39": {
   "p": 43,
@@ -416,8 +446,9 @@
   "code": "10107548",
   "g": "Маски",
   "new": false,
-  "note": "",
-  "short": "Лифтинг-маска Repair"
+  "note": "Биоцеллюлозная маска с гиалуроновой кислотой и экстрактами орхидеи, овса и акмеллы. Помогает сделать кожу более гладкой и упругой.",
+  "short": "Лифтинг-маска Repair",
+  "source": "https://marykay.ru/product/biocelluloznaya-lifting-maska-timewise-repair"
  },
  "p40": {
   "p": 43,
@@ -426,9 +457,10 @@
   "code": "10108662",
   "g": "Маски",
   "new": false,
-  "note": "",
+  "note": "Маска с чёрным жемчугом, экстрактами самфира и мексиканского кактуса помогает сделать тон кожи более ровным.",
   "slug": "chernaia-listovaia-maska-lumivie_10108662",
-  "short": "Чёрная маска LumiVie"
+  "short": "Чёрная маска LumiVie",
+  "source": "https://marykay.ru/product/chernaia-listovaia-maska-lumivie_10108662"
  },
  "p41": {
   "p": 43,
@@ -437,8 +469,9 @@
   "code": "10249002",
   "g": "Приборы",
   "new": false,
-  "note": "",
-  "short": "Skinvigorate 2 в 1"
+  "note": "Сочетает глубокое очищение кожи и термомассаж. Для массажа предусмотрена нагревающаяся насадка.",
+  "short": "Skinvigorate 2 в 1",
+  "source": "https://marykay.ru/product/apparat-2-v-1-dlya-glubokogo-ochishcheniya-i-termomassaja-koji-mary-kay-skinvigorate"
  },
  "p42": {
   "p": 43,
@@ -447,8 +480,9 @@
   "code": "10113996",
   "g": "Маски",
   "new": false,
-  "note": "",
-  "short": "Ночная маска 5X"
+  "note": "Несмываемая маска для вечернего ухода. Увлажняет кожу и помогает уменьшить видимые следы усталости.",
+  "short": "Ночная маска 5X",
+  "source": "https://marykay.ru/blog/maski-zachem-oni-nujny-i-kakuu-vybrat"
  },
  "p43": {
   "p": 43,
@@ -457,9 +491,10 @@
   "code": "10243750",
   "g": "Для мужчин",
   "new": false,
-  "note": "",
+  "note": "Удаляет загрязнения и излишки кожного жира, не пересушивая кожу. Подходит для умывания утром и вечером.",
   "slug": "ochishchaiushchee-sredstvo-mkmen_10243750",
-  "short": "Очищение MKMen"
+  "short": "Очищение MKMen",
+  "source": "https://marykay.ru/product/ochishchaiushchee-sredstvo-mkmen_10243750"
  },
  "p44": {
   "p": 43,
@@ -468,9 +503,10 @@
   "code": "10257225/10243751",
   "g": "Для мужчин",
   "new": false,
-  "note": "",
+  "note": "Увлажняющий уход за лицом из мужской серии MKMen. В тюбике 88 мл.",
   "slug": "uvlazhniaiushchii-los-on-mkmen_10243751",
-  "short": "Лосьон MKMen"
+  "short": "Лосьон MKMen",
+  "source": "https://marykay.ru/product/uvlazhniaiushchii-los-on-mkmen_10243751"
  },
  "p45": {
   "p": 43,
@@ -479,8 +515,9 @@
   "code": "10234521",
   "g": "Для мужчин",
   "new": false,
-  "note": "",
-  "short": "Крем для бритья MKMen"
+  "note": "Сочетает функции пены для бритья и ухаживающего геля после бритья.",
+  "short": "Крем для бритья MKMen",
+  "source": "https://marykay.ru/product/uvlajnyaushchii-krem-dlya-britya-mkmen"
  },
  "p46": {
   "p": 44,
@@ -489,9 +526,10 @@
   "code": "10256764/10160633",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
+  "note": "Формула Aura-3 помогает выровнять тон кожи.",
   "slug": "syvorotka-kontsentrat-dlia-korrektsii-tona-kozhi_10160633",
-  "short": "Aura-3 · тон кожи"
+  "short": "Aura-3 · тон кожи",
+  "source": "https://marykay.ru/product/syvorotka-kontsentrat-dlia-korrektsii-tona-kozhi_10160633"
  },
  "6": {
   "p": 44,
@@ -500,9 +538,10 @@
   "code": "10160789",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
+  "note": "Сыворотка для направленного ухода за кожей с мимическими и возрастными морщинами.",
   "slug": "syvorotka-kontsentrat-d-sokr-morshchin-matriks-intelliderm-sol-_10160789",
-  "short": "Концентрат для сокращения морщин IntelliDerm Solutions Matrix+"
+  "short": "Концентрат для сокращения морщин IntelliDerm Solutions Matrix+",
+  "source": "https://marykay.ru/blog/syvorotka-kakuu-vybrat"
  },
  "p48": {
   "p": 44,
@@ -511,8 +550,9 @@
   "code": "10256780/10160790",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
-  "short": "PHA + AHA · обновление"
+  "note": "Концентрат с двумя группами кислот, PHA и AHA. Предназначен для обновления кожи лица.",
+  "short": "PHA + AHA · обновление",
+  "source": "https://marykay.ru/blog/kompleksnyi-uhod-za-kojei"
  },
  "p49": {
   "p": 44,
@@ -521,9 +561,10 @@
   "code": "10160792",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
+  "note": "Лёгкая сыворотка для интенсивного увлажнения. В составе две формы гиалуроновой кислоты, церамиды и экстракт вербены.",
   "slug": "syvorotka-kontsentrat-dlia-uvlazhneniia-kozhi-intelliderm-solut_10160792",
-  "short": "Hydra-3 · увлажнение"
+  "short": "Hydra-3 · увлажнение",
+  "source": "https://marykay.ru/product/syvorotka-kontsentrat-dlia-uvlazhneniia-kozhi-intelliderm-solut_10160792"
  },
  "p50": {
   "p": 44,
@@ -532,8 +573,9 @@
   "code": "10262419/10173578",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
-  "short": "Крем-активатор"
+  "note": "Помогает разгладить мимические морщины на лбу, между бровями и у внешних уголков глаз.",
+  "short": "Крем-активатор",
+  "source": "https://marykay.ru/product/krem-aktivator-razglajivaushchii-morshchiny-intelliderm-solutions"
  },
  "p51": {
   "p": 44,
@@ -542,8 +584,9 @@
   "code": "10245812",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
-  "short": "Ретинол 0,3"
+  "note": "Сыворотка с чистым ретинолом для ухода за кожей, которая теряет упругость.",
+  "short": "Ретинол 0,3",
+  "source": "https://marykay.ru/product/retinol-03-syvorotka-intelliderm-solutions"
  },
  "p52": {
   "p": 44,
@@ -552,8 +595,9 @@
   "code": "10245813",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
-  "short": "Восстановление барьера"
+  "note": "В формуле сочетаются церамиды, жирные кислоты и холестерол. Они помогают укрепить защитный барьер кожи.",
+  "short": "Восстановление барьера",
+  "source": "https://marykay.ru/product/sredstvo-dlya-vosstanovleniya-barera-koji-intelliderm-solutions"
  },
  "5": {
   "p": 44,
@@ -562,9 +606,10 @@
   "code": "10109827",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
+  "note": "Для ухода за контуром лица. В составе витамин C, экстракты розмарина, водорослей и белой шелковицы.",
   "slug": "syvorotka-dlia-lifting-effekta-kontura-litsa-timewise-plus-_10109827",
-  "short": "Сыворотка для лифтинг-эффекта контура лица TimeWise Plus+"
+  "short": "Сыворотка для лифтинг-эффекта контура лица TimeWise Plus+",
+  "source": "https://marykay.ru/product/syvorotka-dlia-lifting-effekta-kontura-litsa-timewise-plus-_10109827"
  },
  "p54": {
   "p": 44,
@@ -573,9 +618,10 @@
   "code": "10208521",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
+  "note": "Эссенция с витамином C, пептидами, ресвератролом и экстрактом таволги для профилактики видимых признаков старения.",
   "slug": "essentsiia-dlia-profilaktiki-proiavleniia-morshchin-timewise-5x_10208521",
-  "short": "Эссенция 5X"
+  "short": "Эссенция 5X",
+  "source": "https://marykay.ru/product/essentsiia-dlia-profilaktiki-proiavleniia-morshchin-timewise-5x_10208521"
  },
  "p55": {
   "p": 44,
@@ -584,8 +630,9 @@
   "code": "10156218",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
-  "short": "Сыворотка + C"
+  "note": "Для ухода за кожей с тусклым, неровным тоном и морщинами. В наборе пять флаконов по 7,5 мл.",
+  "short": "Сыворотка + C",
+  "source": "https://marykay.ru/blog/syvorotka-kakuu-vybrat"
  },
  "p56": {
   "p": 44,
@@ -594,8 +641,9 @@
   "code": "10256698/10226875",
   "g": "Сыворотки",
   "new": false,
-  "note": "",
-  "short": "Масло TimeWise Plus+"
+  "note": "Помогает смягчить кожу и вернуть ей сияние. Можно использовать отдельно или добавить две-три капли в увлажняющее средство.",
+  "short": "Масло TimeWise Plus+",
+  "source": "https://marykay.ru/product/vosstanavlivaushchee-maslo-dlya-lica-timewise-plus"
  },
  "p57": {
   "p": 45,
@@ -604,9 +652,10 @@
   "code": "10206423",
   "g": "Защита и уход",
   "new": false,
-  "note": "",
+  "note": "Лосьон для защиты лица и тела от ультрафиолета. Лёгкая текстура быстро впитывается. В составе есть витамин E.",
   "slug": "superlegkii-solntsezashchitnyi-los-on-spf-50-pa-mary-kay_10206423",
-  "short": "Лосьон SPF 50+"
+  "short": "Лосьон SPF 50+",
+  "source": "https://marykay.ru/product/superlegkii-solntsezashchitnyi-los-on-spf-50-pa-mary-kay_10206423"
  },
  "p58": {
   "p": 45,
@@ -615,8 +664,9 @@
   "code": "10268026/10206424",
   "g": "Защита и уход",
   "new": false,
-  "note": "",
-  "short": "Молочко SPF 50+"
+  "note": "Солнцезащитное молочко для лица и тела с лёгкой, быстро впитывающейся текстурой.",
+  "short": "Молочко SPF 50+",
+  "source": "https://marykay.ru/product/legkoe-solntsezashchitnoe-molochko-spf-50-pa-marykay_10206424"
  },
  "p59": {
   "p": 45,
@@ -625,9 +675,10 @@
   "code": "10093218",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Кристаллы сахара мягко отшелушивают кожу губ и помогают уменьшить шелушение. В составе есть масло ши.",
   "slug": "sakharnyi-skrab-dlia-gub-satin-lips_10093218",
-  "short": "Скраб Satin Lips"
+  "short": "Скраб Satin Lips",
+  "source": "https://marykay.ru/product/sakharnyi-skrab-dlia-gub-satin-lips_10093218"
  },
  "p60": {
   "p": 45,
@@ -636,7 +687,7 @@
   "code": "10256772/10200561",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Бальзам с маслом ши для ухода за губами. Аромат сочетает белый чай и цитрусовые ноты.",
   "short": "Бальзам Satin Lips"
  },
  "p61": {
@@ -646,7 +697,7 @@
   "code": "10257121/10020713",
   "g": "Защита и уход",
   "new": false,
-  "note": "",
+  "note": "Крем для локального нанесения на отдельные участки проблемной кожи.",
   "short": "Крем точечного действия"
  },
  "p62": {
@@ -656,9 +707,10 @@
   "code": "10041758",
   "g": "Защита и уход",
   "new": false,
-  "note": "",
+  "note": "Впитывают излишки кожного жира и убирают блеск, не нарушая макияж. В упаковке 75 салфеток.",
   "slug": "salfetki-s-matiruiushchim-effektom_10041758",
-  "short": "Матирующие салфетки"
+  "short": "Матирующие салфетки",
+  "source": "https://marykay.ru/product/salfetki-s-matiruiushchim-effektom_10041758"
  },
  "p63": {
   "p": 45,
@@ -667,8 +719,9 @@
   "code": "10256324/10092695",
   "g": "Руки и тело",
   "new": false,
-  "note": "",
-  "short": "Скраб Satin Body"
+  "note": "Отшелушивающие частицы помогают разгладить кожу тела. В составе есть масло ши, витамин E и экстракт мексиканского кактуса.",
+  "short": "Скраб Satin Body",
+  "source": "https://marykay.ru/product/obnovlyaushchii-skrab-dlya-tela-s-maslom-shi-satin-body-belyi-chai-i-citrus"
  },
  "p64": {
   "p": 45,
@@ -677,7 +730,7 @@
   "code": "10092697",
   "g": "Руки и тело",
   "new": false,
-  "note": "",
+  "note": "Гель для очищения кожи тела с маслом ши и ароматом белого чая и цитрусов.",
   "short": "Гель для душа Satin Body"
  },
  "p65": {
@@ -687,9 +740,10 @@
   "code": "10092693",
   "g": "Руки и тело",
   "new": false,
-  "note": "",
+  "note": "Увлажняет и смягчает кожу тела. У лосьона аромат белого чая и цитрусов.",
   "slug": "smiagchaiushchii-los-on-dlia-tela-s-maslom-shi-satin-body_10092693",
-  "short": "Лосьон Satin Body"
+  "short": "Лосьон Satin Body",
+  "source": "https://marykay.ru/product/smiagchaiushchii-los-on-dlia-tela-s-maslom-shi-satin-body_10092693"
  },
  "p66": {
   "p": 45,
@@ -698,9 +752,10 @@
   "code": "10256708/10213519",
   "g": "Руки и тело",
   "new": false,
-  "note": "",
+  "note": "Лосьон с воздушной текстурой и ароматом Journey помогает сохранить кожу тела мягкой и увлажнённой.",
   "slug": "parfiumirovannyi-uvlazhniaiushchii-los-on-dlia-tela-journey_10213519",
-  "short": "Лосьон Journey"
+  "short": "Лосьон Journey",
+  "source": "https://marykay.ru/product/parfiumirovannyi-uvlazhniaiushchii-los-on-dlia-tela-journey_10213519"
  },
  "1": {
   "p": 45,
@@ -709,9 +764,10 @@
   "code": "10092699",
   "g": "Руки и тело",
   "new": false,
-  "note": "",
+  "note": "Крем для ухода за кожей рук с маслами ши, сафлора и абрикосовых косточек. В составе также есть аллантоин.",
   "slug": "pitatel-nyi-krem-dlia-ruk-s-maslom-shi-satin-hands_10092699",
-  "short": "Питательный крем для рук с маслом ши Satin Hands «Белый чай и цитрус»"
+  "short": "Питательный крем для рук с маслом ши Satin Hands «Белый чай и цитрус»",
+  "source": "https://marykay.ru/product/pitatel-nyi-krem-dlia-ruk-s-maslom-shi-satin-hands_10092699"
  },
  "p68": {
   "p": 46,
@@ -720,9 +776,10 @@
   "code": "10104976",
   "g": "Тон лица",
   "new": false,
-  "note": "",
+  "note": "Выравнивает тон кожи и придаёт ей естественное сияние. По данным Mary Kay, ощущение увлажнённости сохраняется до 12 часов.",
   "slug": "tonal-naia-osnova-mary-kay-timewise-5x-slonovaia-kost-1_10104976",
-  "short": "Тон · Слоновая кость 1"
+  "short": "Тон · Слоновая кость 1",
+  "source": "https://marykay.ru/product/tonal-naia-osnova-mary-kay-timewise-5x-slonovaia-kost-1_10104976"
  },
  "p69": {
   "p": 46,
@@ -731,8 +788,9 @@
   "code": "10104936",
   "g": "Тон лица",
   "new": false,
-  "note": "",
-  "short": "Тон · Слоновая кость 2"
+  "note": "Выравнивает тон кожи и придаёт ей естественное сияние. По данным Mary Kay, ощущение увлажнённости сохраняется до 12 часов.",
+  "short": "Тон · Слоновая кость 2",
+  "series_source": "https://marykay.ru/product/tonal-naia-osnova-mary-kay-timewise-5x-slonovaia-kost-1_10104976"
  },
  "p70": {
   "p": 46,
@@ -741,8 +799,9 @@
   "code": "10104937",
   "g": "Тон лица",
   "new": false,
-  "note": "",
-  "short": "Тон · Бежевый"
+  "note": "Выравнивает тон кожи и придаёт ей естественное сияние. По данным Mary Kay, ощущение увлажнённости сохраняется до 12 часов.",
+  "short": "Тон · Бежевый",
+  "series_source": "https://marykay.ru/product/tonal-naia-osnova-mary-kay-timewise-5x-slonovaia-kost-1_10104976"
  },
  "p71": {
   "p": 46,
@@ -751,8 +810,9 @@
   "code": "10087309",
   "g": "Тон лица",
   "new": false,
-  "note": "",
-  "short": "CC-крем · Светлый"
+  "note": "Лёгкое тонирующее средство помогает выровнять цвет лица. В формуле предусмотрена защита SPF 15.",
+  "short": "CC-крем · Светлый",
+  "source": "https://marykay.ru/product/ss-krem-mary-kay-spf15-svetlyi"
  },
  "p72": {
   "p": 46,
@@ -761,8 +821,9 @@
   "code": "10087310",
   "g": "Тон лица",
   "new": false,
-  "note": "",
-  "short": "CC-крем · Средне-светлый"
+  "note": "Лёгкое тонирующее средство помогает выровнять цвет лица. В формуле предусмотрена защита SPF 15.",
+  "short": "CC-крем · Средне-светлый",
+  "series_source": "https://marykay.ru/product/ss-krem-mary-kay-spf15-svetlyi"
  },
  "p73": {
   "p": 46,
@@ -771,9 +832,10 @@
   "code": "10244820",
   "g": "Тон лица",
   "new": false,
-  "note": "",
+  "note": "Консилер для точечной коррекции тона лица. В каталоге представлен один универсальный оттенок.",
   "slug": "universal-nyi-konsiler-mary-kay_10244820",
-  "short": "Универсальный консилер"
+  "short": "Универсальный консилер",
+  "source": "https://marykay.ru/product/universal-nyi-konsiler-mary-kay_10244820"
  },
  "p74": {
   "p": 46,
@@ -782,9 +844,10 @@
   "code": "10200559",
   "g": "Тон лица",
   "new": false,
-  "note": "",
+  "note": "Прозрачная пудра для завершающего этапа макияжа. Даёт естественный финиш без дополнительного оттенка.",
   "slug": "prozrachnaia-rassypchataia-pudra-mary-kay_10200559",
-  "short": "Прозрачная пудра"
+  "short": "Прозрачная пудра",
+  "source": "https://marykay.ru/product/prozrachnaia-rassypchataia-pudra-mary-kay_10200559"
  },
  "p75": {
   "p": 46,
@@ -793,8 +856,9 @@
   "code": "10200557",
   "g": "Тон лица",
   "new": false,
-  "note": "",
-  "short": "Крем-пудра · Слоновая кость 1"
+  "note": "Помогает создать ровное стойкое покрытие с естественным финишем. В каталоге два оттенка слоновой кости.",
+  "short": "Крем-пудра · Слоновая кость 1",
+  "source": "https://marykay.ru/product/krem-pudra-mary-kay-slonovaia-kost-1_10200557"
  },
  "p76": {
   "p": 46,
@@ -803,9 +867,10 @@
   "code": "10200558",
   "g": "Тон лица",
   "new": false,
-  "note": "",
+  "note": "Помогает создать ровное стойкое покрытие с естественным финишем. В каталоге два оттенка слоновой кости.",
   "slug": "krem-pudra-mary-kay-slonovaia-kost-2_10200558",
-  "short": "Крем-пудра · Слоновая кость 2"
+  "short": "Крем-пудра · Слоновая кость 2",
+  "source": "https://marykay.ru/product/krem-pudra-mary-kay-slonovaia-kost-2_10200558"
  },
  "p77": {
   "p": 46,
@@ -814,8 +879,9 @@
   "code": "10189854",
   "g": "Тон лица",
   "new": true,
-  "note": "",
-  "short": "Румяна «Розовое сияние»"
+  "note": "Два оттенка в одном футляре помогают подчеркнуть скулы и добавить коже сияния.",
+  "short": "Румяна «Розовое сияние»",
+  "source": "https://marykay.ru/product/dvoinye-rumyana-mary-kay-at-play-rozovoe-siyanie"
  },
  "p78": {
   "p": 46,
@@ -824,8 +890,9 @@
   "code": "10232705",
   "g": "Тон лица",
   "new": true,
-  "note": "",
-  "short": "Пудра для лица At Play"
+  "note": "Четыре оттенка в одной палетке для макияжа лица. Можно менять интенсивность цвета. В составе есть масло ши и витамин E.",
+  "short": "Пудра для лица At Play",
+  "source": "https://marykay.ru/product/multifunkcionalnaya-pudra-dlya-lica-mary-kay-at-play"
  },
  "p79": {
   "p": 46,
@@ -834,8 +901,9 @@
   "code": "10135814",
   "g": "Тон лица",
   "new": false,
-  "note": "",
-  "short": "Стик-хайлайтер"
+  "note": "Хайлайтер в стике для точечных акцентов. Наносится на скулы и другие участки лица, которым хочется добавить сияния.",
+  "short": "Стик-хайлайтер",
+  "source": "https://marykay.ru/blog/prazdnichnyi-sezon"
  },
  "p80": {
   "p": 47,
@@ -844,7 +912,7 @@
   "code": "10185845",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Двойной карандаш для оформления бровей. В серии два коричневых оттенка, средний и тёмный.",
   "short": "Брови · Средне-коричневый"
  },
  "p81": {
@@ -854,9 +922,10 @@
   "code": "10185846",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Двойной карандаш для оформления бровей. В серии два коричневых оттенка, средний и тёмный.",
   "slug": "dvoinoi-karandash-dlia-brovei-mary-kay-at-play-temno-korichnev_10185846",
-  "short": "Брови · Тёмно-коричневый"
+  "short": "Брови · Тёмно-коричневый",
+  "source": "https://marykay.ru/product/dvoinoi-karandash-dlia-brovei-mary-kay-at-play-temno-korichnev_10185846"
  },
  "p82": {
   "p": 47,
@@ -865,8 +934,9 @@
   "code": "10218064",
   "g": "Глаза",
   "new": true,
-  "note": "",
-  "short": "Гель для бровей"
+  "note": "Прозрачный гель укладывает волоски и помогает создать эффект ламинирования бровей.",
+  "short": "Гель для бровей",
+  "source": "https://marykay.ru/product/prozrachnyi-gel-dlya-ukladki-brovei-mary-kay"
  },
  "p83": {
   "p": 47,
@@ -875,9 +945,10 @@
   "code": "10201244",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Гибким тонким аппликатором можно провести аккуратную линию вдоль ресниц или нарисовать широкую стрелку.",
   "slug": "stoikaia-podvodka-dlia-glaz-mary-kay-at-play-chernaia_10201244",
-  "short": "Подводка · Чёрная"
+  "short": "Подводка · Чёрная",
+  "source": "https://marykay.ru/product/stoikaia-podvodka-dlia-glaz-mary-kay-at-play-chernaia_10201244"
  },
  "p84": {
   "p": 47,
@@ -886,7 +957,7 @@
   "code": "10200788",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Стойкая подводка с металлическим блеском. В коллекции представлены синий и зелёный оттенки.",
   "slug": "metallizirovan-stoikaia-podvodka-d-glaz-marykay-atplay-sapfir_10200788",
   "short": "Подводка · Сапфир"
  },
@@ -897,7 +968,7 @@
   "code": "10200789",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Стойкая подводка с металлическим блеском. В коллекции представлены синий и зелёный оттенки.",
   "slug": "metallizirov-stoikaia-podvodka-d-glaz-marykay-atplay-izumrud_10200789",
   "short": "Подводка · Изумруд"
  },
@@ -908,7 +979,7 @@
   "code": "10256599/10208761",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Десять оттенков в одной палетке, от светлых до тёмных. В комплекте есть двусторонний аппликатор.",
   "short": "Палетка · 10 оттенков"
  },
  "p87": {
@@ -918,8 +989,9 @@
   "code": "10197866",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Тушь Fanorama"
+  "note": "Придаёт ресницам объём и помогает визуально раскрыть взгляд.",
+  "short": "Тушь Fanorama",
+  "source": "https://marykay.ru/blog/obraz-na-vypusknoi-vecher"
  },
  "p88": {
   "p": 47,
@@ -928,8 +1000,9 @@
   "code": "10241546",
   "g": "Глаза",
   "new": true,
-  "note": "",
-  "short": "Тушь для объёма"
+  "note": "Визуально делает ресницы гуще и объёмнее, сохраняя их разделёнными.",
+  "short": "Тушь для объёма",
+  "source": "https://marykay.ru/product/tush-dlya-resnic-uvelichivaushchaya-obem-mary-kay-chernaya"
  },
  "p89": {
   "p": 47,
@@ -938,8 +1011,9 @@
   "code": "10256596/10197859",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Тени · Золотой луч"
+  "note": "Мерцающие тени легко растушёвываются. По данным Mary Kay, цвет сохраняется до 12 часов.",
+  "short": "Тени · Золотой луч",
+  "series_source": "https://marykay.ru/product/teni-dlya-vek-chromafusion_10256284"
  },
  "p90": {
   "p": 47,
@@ -948,9 +1022,10 @@
   "code": "10256598/10197860",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Мерцающие тени легко растушёвываются. По данным Mary Kay, цвет сохраняется до 12 часов.",
   "slug": "teni-dlia-vek-mary-kay-chromafusion-zolotaia-roza_10197860",
-  "short": "Тени · Золотая роза"
+  "short": "Тени · Золотая роза",
+  "source": "https://marykay.ru/product/teni-dlia-vek-mary-kay-chromafusion-zolotaia-roza_10197860"
  },
  "p91": {
   "p": 47,
@@ -959,9 +1034,10 @@
   "code": "10256284/10200556",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Матовые тени с насыщенным цветом. Легко растушёвываются и, по данным Mary Kay, держатся до 12 часов.",
   "slug": "teni-dlya-vek-chromafusion_10256284",
-  "short": "Тени · Нежно-лиловый"
+  "short": "Тени · Нежно-лиловый",
+  "source": "https://marykay.ru/product/teni-dlya-vek-chromafusion_10256284"
  },
  "p92": {
   "p": 48,
@@ -970,8 +1046,9 @@
   "code": "10197861",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Тени · Горячий шоколад"
+  "note": "Матовые тени с насыщенным цветом. Легко растушёвываются и, по данным Mary Kay, держатся до 12 часов.",
+  "short": "Тени · Горячий шоколад",
+  "series_source": "https://marykay.ru/product/teni-dlya-vek-chromafusion_10256284"
  },
  "p93": {
   "p": 48,
@@ -980,8 +1057,9 @@
   "code": "10256595/10197862",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Тени · Бисквит"
+  "note": "Матовые тени с насыщенным цветом. Легко растушёвываются и, по данным Mary Kay, держатся до 12 часов.",
+  "short": "Тени · Бисквит",
+  "series_source": "https://marykay.ru/product/teni-dlya-vek-chromafusion_10256284"
  },
  "p94": {
   "p": 48,
@@ -990,9 +1068,10 @@
   "code": "10200554",
   "g": "Глаза",
   "new": false,
-  "note": "",
+  "note": "Матовые тени с насыщенным цветом. Легко растушёвываются и, по данным Mary Kay, держатся до 12 часов.",
   "slug": "teni-dlia-vek-mary-kay-chromafusion-zasushennaia-roza_10200554",
-  "short": "Тени · Засушенная роза"
+  "short": "Тени · Засушенная роза",
+  "source": "https://marykay.ru/product/teni-dlia-vek-mary-kay-chromafusion-zasushennaia-roza_10200554"
  },
  "p95": {
   "p": 48,
@@ -1001,8 +1080,9 @@
   "code": "10223645",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Коричневый"
+  "note": "Водостойкий карандаш позволяет провести чёткую линию или растушевать её для более мягкого макияжа глаз.",
+  "short": "Карандаш · Коричневый",
+  "source": "https://marykay.ru/product/vodostoikii-karandash-dlya-glaz-mary-kay-korichnevyi"
  },
  "p96": {
   "p": 48,
@@ -1011,8 +1091,9 @@
   "code": "10223644",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Чёрный"
+  "note": "Водостойкий карандаш позволяет провести чёткую линию или растушевать её для более мягкого макияжа глаз.",
+  "short": "Карандаш · Чёрный",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-glaz-mary-kay-korichnevyi"
  },
  "p97": {
   "p": 48,
@@ -1021,8 +1102,9 @@
   "code": "10223646",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Синий"
+  "note": "Водостойкий карандаш позволяет провести чёткую линию или растушевать её для более мягкого макияжа глаз.",
+  "short": "Карандаш · Синий",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-glaz-mary-kay-korichnevyi"
  },
  "p98": {
   "p": 48,
@@ -1031,8 +1113,9 @@
   "code": "10223649",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Изумруд"
+  "note": "Водостойкий карандаш позволяет провести чёткую линию или растушевать её для более мягкого макияжа глаз.",
+  "short": "Карандаш · Изумруд",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-glaz-mary-kay-korichnevyi"
  },
  "p99": {
   "p": 48,
@@ -1041,8 +1124,9 @@
   "code": "10223651",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Медный"
+  "note": "Водостойкий карандаш позволяет провести чёткую линию или растушевать её для более мягкого макияжа глаз.",
+  "short": "Карандаш · Медный",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-glaz-mary-kay-korichnevyi"
  },
  "p100": {
   "p": 48,
@@ -1051,8 +1135,9 @@
   "code": "10223650",
   "g": "Глаза",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Аметист"
+  "note": "Водостойкий карандаш позволяет провести чёткую линию или растушевать её для более мягкого макияжа глаз.",
+  "short": "Карандаш · Аметист",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-glaz-mary-kay-korichnevyi"
  },
  "p101": {
   "p": 48,
@@ -1061,9 +1146,10 @@
   "code": "10203326",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Объёмная кисть с мягким ворсом для нанесения и растушёвки рассыпчатой или компактной пудры.",
   "slug": "kist-dlia-pudry-mary-kay_10203326",
-  "short": "Кисть для пудры"
+  "short": "Кисть для пудры",
+  "source": "https://marykay.ru/product/kist-dlia-pudry-mary-kay_10203326"
  },
  "p102": {
   "p": 48,
@@ -1072,7 +1158,7 @@
   "code": "10203323",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Кисть для нанесения румян на щёки и скулы. В каталоге также есть компактный вариант.",
   "short": "Кисть для румян"
  },
  "p103": {
@@ -1082,9 +1168,10 @@
   "code": "10203324",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Конусообразная кисть помогает очертить веко и растушевать тени, чтобы смягчить переходы между оттенками.",
   "slug": "kist-dlia-tenei-mary-kay_10203324",
-  "short": "Кисть для теней"
+  "short": "Кисть для теней",
+  "source": "https://marykay.ru/product/kist-dlia-tenei-mary-kay_10203324"
  },
  "p104": {
   "p": 48,
@@ -1093,9 +1180,10 @@
   "code": "10203325",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Скошенным кончиком удобно подчеркнуть складку века и внешний уголок глаза.",
   "slug": "kist-dlia-tenei-aktsenta-mary-kay_10203325",
-  "short": "Кисть для теней-акцента"
+  "short": "Кисть для теней-акцента",
+  "source": "https://marykay.ru/product/kist-dlia-tenei-aktsenta-mary-kay_10203325"
  },
  "p105": {
   "p": 48,
@@ -1104,7 +1192,7 @@
   "code": "10197872",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Небольшая кисть для нанесения румян. Компактный вариант с короткой ручкой.",
   "short": "Мини-кисть для румян"
  },
  "p106": {
@@ -1114,7 +1202,7 @@
   "code": "0203322",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Компактный аппликатор со спонжевым наконечником. На фото в каталоге показаны два аппликатора.",
   "short": "Компактный спонж-аппликатор"
  },
  "p107": {
@@ -1124,9 +1212,10 @@
   "code": "10200560",
   "g": "Кисти и спонжи",
   "new": false,
-  "note": "",
+  "note": "Помогает равномерно распределить средство и получить гладкое покрытие. В комплекте два спонжа.",
   "slug": "kosmeticheskii-sponzh-mary-kay_10200560",
-  "short": "Косметический спонж"
+  "short": "Косметический спонж",
+  "source": "https://marykay.ru/product/kosmeticheskii-sponzh-mary-kay_10200560"
  },
  "p108": {
   "p": 49,
@@ -1135,8 +1224,9 @@
   "code": "10256311/10197856",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Сияющая · Малиновое мороженое"
+  "note": "Гелевая текстура легко распределяется по губам. Помада даёт насыщенный цвет и заметный блеск.",
+  "short": "Сияющая · Малиновое мороженое",
+  "series_source": "https://marykay.ru/product/siiaiushchaia-gelevaia-gubnaia-pomada-mary-kay-rozovoe-derevo_10197855"
  },
  "p109": {
   "p": 49,
@@ -1145,8 +1235,9 @@
   "code": "10262639/10197858",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Сияющая · Алая заря"
+  "note": "Гелевая текстура легко распределяется по губам. Помада даёт насыщенный цвет и заметный блеск.",
+  "short": "Сияющая · Алая заря",
+  "series_source": "https://marykay.ru/product/siiaiushchaia-gelevaia-gubnaia-pomada-mary-kay-rozovoe-derevo_10197855"
  },
  "p110": {
   "p": 49,
@@ -1155,9 +1246,10 @@
   "code": "10197857/10255051",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Гелевая текстура легко распределяется по губам. Помада даёт насыщенный цвет и заметный блеск.",
   "slug": "siiaiushchaia-gelevaia-gubnaia-pomada-mary-kay-persikovyi-zakat_10197857",
-  "short": "Сияющая · Персиковый закат"
+  "short": "Сияющая · Персиковый закат",
+  "source": "https://marykay.ru/product/siiaiushchaia-gelevaia-gubnaia-pomada-mary-kay-persikovyi-zakat_10197857"
  },
  "p111": {
   "p": 49,
@@ -1166,9 +1258,10 @@
   "code": "10197855/10255050",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Гелевая текстура легко распределяется по губам. Помада даёт насыщенный цвет и заметный блеск.",
   "slug": "siiaiushchaia-gelevaia-gubnaia-pomada-mary-kay-rozovoe-derevo_10197855",
-  "short": "Сияющая · Розовое дерево"
+  "short": "Сияющая · Розовое дерево",
+  "source": "https://marykay.ru/product/siiaiushchaia-gelevaia-gubnaia-pomada-mary-kay-rozovoe-derevo_10197855"
  },
  "p112": {
   "p": 49,
@@ -1177,9 +1270,10 @@
   "code": "10257221/10200551",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Плотное покрытие с матовым финишем. Мягкая гелевая текстура легко скользит по губам.",
   "slug": "matovaia-gelevaia-gubnaia-pomada-mary-kay-iarkaia-roza_10200551",
-  "short": "Матовая · Яркая роза"
+  "short": "Матовая · Яркая роза",
+  "source": "https://marykay.ru/product/matovaia-gelevaia-gubnaia-pomada-mary-kay-iarkaia-roza_10200551"
  },
  "p113": {
   "p": 49,
@@ -1188,8 +1282,9 @@
   "code": "10256312/10200552",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Матовая · Фирменный розовый"
+  "note": "Плотное покрытие с матовым финишем. Мягкая гелевая текстура легко скользит по губам.",
+  "short": "Матовая · Фирменный розовый",
+  "series_source": "https://marykay.ru/product/matovaia-gelevaia-gubnaia-pomada-mary-kay-iarkaia-roza_10200551"
  },
  "p114": {
   "p": 49,
@@ -1198,8 +1293,9 @@
   "code": "10256322/10200553",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Матовая · Букет сирени"
+  "note": "Плотное покрытие с матовым финишем. Мягкая гелевая текстура легко скользит по губам.",
+  "short": "Матовая · Букет сирени",
+  "series_source": "https://marykay.ru/product/matovaia-gelevaia-gubnaia-pomada-mary-kay-iarkaia-roza_10200551"
  },
  "p115": {
   "p": 49,
@@ -1208,9 +1304,10 @@
   "code": "10200550/10259958",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Плотное покрытие с матовым финишем. Мягкая гелевая текстура легко скользит по губам.",
   "slug": "gelevaia-matovaia-pomada-krasnaia-tufel-ka_10200550",
-  "short": "Матовая · Красная туфелька"
+  "short": "Матовая · Красная туфелька",
+  "source": "https://marykay.ru/product/gelevaia-matovaia-pomada-krasnaia-tufel-ka_10200550"
  },
  "p116": {
   "p": 49,
@@ -1219,9 +1316,10 @@
   "code": "10255055/10260934",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Лёгкая увлажняющая помада даёт ровное покрытие с насыщенным цветом и сиянием.",
   "slug": "superuvlazhnyayushchaya-gubnaya-pomada-mary-kay_10255055",
-  "short": "Увлажняющая · Розовый праздник"
+  "short": "Увлажняющая · Розовый праздник",
+  "source": "https://marykay.ru/product/superuvlazhnyayushchaya-gubnaya-pomada-mary-kay_10255055"
  },
  "p117": {
   "p": 49,
@@ -1230,8 +1328,9 @@
   "code": "10255053/10260932",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Обольстительный розовый"
+  "note": "Лёгкая увлажняющая помада даёт ровное покрытие с насыщенным цветом и сиянием.",
+  "short": "Обольстительный розовый",
+  "series_source": "https://marykay.ru/product/superuvlazhnyayushchaya-gubnaya-pomada-mary-kay_10255055"
  },
  "p118": {
   "p": 49,
@@ -1240,8 +1339,9 @@
   "code": "10255056/10260935",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Увлажняющая · Дерзкий красный"
+  "note": "Лёгкая увлажняющая помада даёт ровное покрытие с насыщенным цветом и сиянием.",
+  "short": "Увлажняющая · Дерзкий красный",
+  "series_source": "https://marykay.ru/product/superuvlazhnyayushchaya-gubnaya-pomada-mary-kay_10255055"
  },
  "p119": {
   "p": 49,
@@ -1250,9 +1350,10 @@
   "code": "10208529/10255054",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Лёгкая увлажняющая помада даёт ровное покрытие с насыщенным цветом и сиянием.",
   "slug": "superuvlazhniaiushchaia-gubnaia-pomada-korallovoe-konfetti_10208529",
-  "short": "Увлажняющая · Коралловое конфетти"
+  "short": "Увлажняющая · Коралловое конфетти",
+  "source": "https://marykay.ru/product/superuvlazhniaiushchaia-gubnaia-pomada-korallovoe-konfetti_10208529"
  },
  "p120": {
   "p": 50,
@@ -1261,8 +1362,9 @@
   "code": "10022958",
   "g": "Губы",
   "new": true,
-  "note": "",
-  "short": "Кремовая · Засушенная роза"
+  "note": "Кремовая помада даёт насыщенный цвет с первого нанесения и оставляет естественное сияние.",
+  "short": "Кремовая · Засушенная роза",
+  "source": "https://marykay.ru/product/kremovaya-gubnaya-pomada-mary-kay-zasushennaya-roza"
  },
  "p121": {
   "p": 50,
@@ -1271,8 +1373,9 @@
   "code": "10029478",
   "g": "Губы",
   "new": true,
-  "note": "",
-  "short": "Кремовая · Зимний персик"
+  "note": "Кремовая помада даёт насыщенный цвет с первого нанесения и оставляет естественное сияние.",
+  "short": "Кремовая · Зимний персик",
+  "source": "https://marykay.ru/product/kremovaya-gubnaya-pomada-mary-kay-zimnii-persik"
  },
  "p122": {
   "p": 50,
@@ -1281,8 +1384,9 @@
   "code": "10029472",
   "g": "Губы",
   "new": true,
-  "note": "",
-  "short": "Кремовая · Розовая страсть"
+  "note": "Кремовая помада даёт насыщенный цвет с первого нанесения и оставляет естественное сияние.",
+  "short": "Кремовая · Розовая страсть",
+  "source": "https://marykay.ru/product/kremovaya-gubnaya-pomada-mary-kay-rozovaya-strast"
  },
  "p123": {
   "p": 50,
@@ -1291,8 +1395,9 @@
   "code": "10022954/10273074",
   "g": "Губы",
   "new": true,
-  "note": "",
-  "short": "Кремовая · Морская раковина"
+  "note": "Кремовая помада даёт насыщенный цвет с первого нанесения и оставляет естественное сияние.",
+  "short": "Кремовая · Морская раковина",
+  "source": "https://marykay.ru/product/kremovaya-gubnaya-pomada-mary-kay-morskaya-rakovina"
  },
  "p124": {
   "p": 50,
@@ -1301,7 +1406,7 @@
   "code": "10022955/10273075",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Кремовая помада с плотным покрытием. В составе есть витамин E.",
   "short": "Кремовая · Загар",
   "soon": true
  },
@@ -1312,8 +1417,9 @@
   "code": "10190728",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Стик · Нежный розовый"
+  "note": "Матовая помада в формате стика. Даёт яркий цвет и оставляет на губах ощущение мягкости.",
+  "short": "Стик · Нежный розовый",
+  "series_source": "https://marykay.ru/product/matovyi-stik-dlia-gub-mary-kay-at-play-rozovaia-chereshnia_10176054"
  },
  "p126": {
   "p": 50,
@@ -1322,8 +1428,9 @@
   "code": "10164659",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Стик · Телесный"
+  "note": "Матовая помада в формате стика. Даёт яркий цвет и оставляет на губах ощущение мягкости.",
+  "short": "Стик · Телесный",
+  "series_source": "https://marykay.ru/product/matovyi-stik-dlia-gub-mary-kay-at-play-rozovaia-chereshnia_10176054"
  },
  "p127": {
   "p": 50,
@@ -1332,9 +1439,10 @@
   "code": "10176053",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Матовая помада в формате стика. Даёт яркий цвет и оставляет на губах ощущение мягкости.",
   "slug": "matovyi-stik-dlia-gub-mary-kay-at-play-legkii-niud_10176053",
-  "short": "Стик · Лёгкий нюд"
+  "short": "Стик · Лёгкий нюд",
+  "source": "https://marykay.ru/product/matovyi-stik-dlia-gub-mary-kay-at-play-legkii-niud_10176053"
  },
  "p128": {
   "p": 50,
@@ -1343,8 +1451,9 @@
   "code": "10176054",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Стик · Розовая черешня"
+  "note": "Матовая помада в формате стика. Даёт яркий цвет и оставляет на губах ощущение мягкости.",
+  "short": "Стик · Розовая черешня",
+  "series_source": "https://marykay.ru/product/matovyi-stik-dlia-gub-mary-kay-at-play-rozovaia-chereshnia_10176054"
  },
  "p129": {
   "p": 50,
@@ -1353,9 +1462,10 @@
   "code": "10190726",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Матовая помада в формате стика. Даёт яркий цвет и оставляет на губах ощущение мягкости.",
   "slug": "matovyi-stik-dlia-gub-mary-kay-at-play-rozovyi-muss_10190726",
-  "short": "Стик · Розовый мусс"
+  "short": "Стик · Розовый мусс",
+  "source": "https://marykay.ru/product/matovyi-stik-dlia-gub-mary-kay-at-play-rozovyi-muss_10190726"
  },
  "p130": {
   "p": 50,
@@ -1364,9 +1474,10 @@
   "code": "10200463/10255001",
   "g": "Губы",
   "new": false,
-  "note": "",
+  "note": "Кремовый блеск с глянцевым финишем. Аппликатор помогает распределить цвет по губам без ощущения липкости.",
   "slug": "blesk-dlia-gub-mary-kay-unlimited-rozovaia-balerina_10200463",
-  "short": "Блеск · Розовая балерина"
+  "short": "Блеск · Розовая балерина",
+  "source": "https://marykay.ru/product/blesk-dlia-gub-mary-kay-unlimited-rozovaia-balerina_10200463"
  },
  "p131": {
   "p": 50,
@@ -1375,8 +1486,9 @@
   "code": "10254999/10260930",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Блеск · Оригинальный лиловый"
+  "note": "Кремовый блеск с глянцевым финишем. Аппликатор помогает распределить цвет по губам без ощущения липкости.",
+  "short": "Блеск · Оригинальный лиловый",
+  "series_source": "https://marykay.ru/product/blesk-dlia-gub-mary-kay-unlimited-rozovaia-balerina_10200463"
  },
  "p132": {
   "p": 50,
@@ -1385,8 +1497,9 @@
   "code": "10224854",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Бежевый нюд"
+  "note": "Водостойкий карандаш для чёткого контура губ. Даёт насыщенный цвет.",
+  "short": "Карандаш · Бежевый нюд",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-gub-mary-kay-krasnyi"
  },
  "p133": {
   "p": 50,
@@ -1395,8 +1508,9 @@
   "code": "10224858",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Розовый"
+  "note": "Водостойкий карандаш для чёткого контура губ. Даёт насыщенный цвет.",
+  "short": "Карандаш · Розовый",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-gub-mary-kay-krasnyi"
  },
  "p134": {
   "p": 50,
@@ -1405,8 +1519,9 @@
   "code": "10224860",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Красный"
+  "note": "Водостойкий карандаш для чёткого контура губ. Даёт насыщенный цвет.",
+  "short": "Карандаш · Красный",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-gub-mary-kay-krasnyi"
  },
  "p135": {
   "p": 50,
@@ -1415,8 +1530,9 @@
   "code": "10224859",
   "g": "Губы",
   "new": false,
-  "note": "",
-  "short": "Карандаш · Яркий розовый"
+  "note": "Водостойкий карандаш для чёткого контура губ. Даёт насыщенный цвет.",
+  "short": "Карандаш · Яркий розовый",
+  "series_source": "https://marykay.ru/product/vodostoikii-karandash-dlya-gub-mary-kay-krasnyi"
  },
  "p136": {
   "p": 51,
@@ -1425,8 +1541,9 @@
   "code": "10132479",
   "g": "Ароматы",
   "new": false,
-  "note": "",
-  "short": "If You Believe"
+  "note": "Женская туалетная вода с сочетанием цитрусовых и древесных нот.",
+  "short": "If You Believe",
+  "source": "https://marykay.ru/product/tualetnaya-voda-mary-kay-if-you-believe"
  },
  "p137": {
   "p": 51,
@@ -1435,7 +1552,7 @@
   "code": "10175579",
   "g": "Ароматы",
   "new": false,
-  "note": "",
+  "note": "Женская парфюмерная вода из коллекции Mary Kay. Флакон объёмом 50 мл.",
   "short": "Velvet Scent"
  },
  "p138": {
@@ -1445,9 +1562,10 @@
   "code": "10245243",
   "g": "Ароматы",
   "new": false,
-  "note": "",
+  "note": "В начале звучит розовый перец, затем раскрываются дамасская роза и герань. В шлейфе остаются мускус, кедр и олибанум.",
   "slug": "parfiumernaia-voda-mary-kay-tranquil-rose_10245243",
-  "short": "Tranquil Rose"
+  "short": "Tranquil Rose",
+  "source": "https://marykay.ru/product/parfiumernaia-voda-mary-kay-tranquil-rose_10245243"
  },
  "p139": {
   "p": 51,
@@ -1456,9 +1574,10 @@
   "code": "10181610",
   "g": "Ароматы",
   "new": false,
-  "note": "",
+  "note": "Женская парфюмерная вода с цветочными и фруктовыми нотами.",
   "slug": "parfiumernaia-voda-zhen-glow_10181610",
-  "short": "Glow"
+  "short": "Glow",
+  "source": "https://marykay.ru/product/parfiumernaia-voda-zhen-glow_10181610"
  },
  "p140": {
   "p": 51,
@@ -1467,8 +1586,9 @@
   "code": "10102314",
   "g": "Ароматы",
   "new": false,
-  "note": "",
-  "short": "Pink Diamonds Intense"
+  "note": "В начале аромата сочетаются яблоко, чёрная смородина, грейпфрут и дыня.",
+  "short": "Pink Diamonds Intense",
+  "source": "https://marykay.ru/product/parfumernaya-voda-pink-diamonds-intense"
  },
  "2": {
   "p": 51,
@@ -1477,9 +1597,10 @@
   "code": "10109674",
   "g": "Ароматы",
   "new": false,
-  "note": "",
+  "note": "В сердце аромата звучат лилия, тубероза, подснежник, ромашка и жёлтая акация.",
   "slug": "parfiumernaia-voda-belara_10109674",
-  "short": "Belara"
+  "short": "Belara",
+  "source": "https://marykay.ru/product/parfiumernaia-voda-belara_10109674"
  },
  "p142": {
   "p": 51,
@@ -1488,9 +1609,10 @@
   "code": "10168062",
   "g": "Ароматы",
   "new": false,
-  "note": "",
+  "note": "Аромат открывается чёрной смородиной, фрезией и фиалкой. Затем раскрываются болгарская роза и жасмин.",
   "slug": "parfiumernaia-voda-je-suis-shero_10168062",
-  "short": "Je Suis Shero"
+  "short": "Je Suis Shero",
+  "source": "https://marykay.ru/product/parfiumernaia-voda-je-suis-shero_10168062"
  },
  "p143": {
   "p": 51,
@@ -1499,8 +1621,9 @@
   "code": "10088519",
   "g": "Ароматы",
   "new": true,
-  "note": "",
-  "short": "Love Fearlessly"
+  "note": "Цветочно-фруктовый шипр. В тёплом шлейфе сочетаются австралийский сандал, пачули и мускус.",
+  "short": "Love Fearlessly",
+  "source": "https://marykay.ru/product/parfumernaya-voda-love-fearlessly"
  },
  "p144": {
   "p": 51,
@@ -1509,8 +1632,9 @@
   "code": "10088517",
   "g": "Ароматы",
   "new": true,
-  "note": "",
-  "short": "Live Fearlessly"
+  "note": "Цветочно-древесный аромат с нотами кедра и австралийского сандала. В шлейфе слышны ванильный мускус и карамель.",
+  "short": "Live Fearlessly",
+  "source": "https://marykay.ru/product/parfumernaya-voda-live-fearlessly"
  },
  "p145": {
   "p": 51,
@@ -1519,9 +1643,10 @@
   "code": "10088518",
   "g": "Ароматы",
   "new": false,
-  "note": "",
+  "note": "Цветочный шипр со свежими начальными нотами итальянского бергамота и ананаса.",
   "short": "Dream Fearlessly",
-  "soon": true
+  "soon": true,
+  "source": "https://marykay.ru/product/parfumernaya-voda-dream-fearlessly"
  },
  "p146": {
   "p": 51,
@@ -1530,8 +1655,9 @@
   "code": "10083063",
   "g": "Ароматы",
   "new": false,
-  "note": "",
-  "short": "Free Spirit Ocean"
+  "note": "Мужской аромат с морскими и цитрусовыми нотами. Относится к фужерной группе.",
+  "short": "Free Spirit Ocean",
+  "source": "https://marykay.ru/product/tualetnaya-voda-free-spirit-ocean"
  },
  "p147": {
   "p": 51,
@@ -1540,8 +1666,9 @@
   "code": "10104971",
   "g": "Ароматы",
   "new": true,
-  "note": "",
-  "short": "Upscale Gentleman"
+  "note": "В сердце аромата раскрываются кипарис, шалфей и гваяковое дерево. В базе сочетаются сандал, ветивер и пачули.",
+  "short": "Upscale Gentleman",
+  "source": "https://marykay.ru/product/parfumernaya-voda-upscale-gentleman"
  },
  "p148": {
   "p": 51,
@@ -1550,7 +1677,8 @@
   "code": "10124843",
   "g": "Ароматы",
   "new": true,
-  "note": "",
-  "short": "Upscale Black"
+  "note": "Восточно-древесная композиция с нотами итальянского лимона, яблока и бергамота.",
+  "short": "Upscale Black",
+  "source": "https://marykay.ru/product/tualetnaya-voda-upscale-black"
  }
 }

@@ -37,7 +37,7 @@ def test_new_navigation(sku):
         return caption,dict(b for row in rows for b in row)
     def show(action,k):
         caption,buttons=send(action)
-        assert bot.DATA[k]['code'].split('/')[0] in caption
+        assert bot.DATA[k]['note'] in caption and 'артикул' not in caption.lower()
         event=events[-1]
         assert event['media']['caption']==caption
         jpg=photos.asset(k)[0]
